@@ -308,7 +308,7 @@ test('assembly layers are opaque except for the substantially solid acrylic', ()
 });
 
 test('the seek bar, rewind and playback speed are accessible on the assembly page', async () => {
-  const html = await readFile(new URL('../public/assembly.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../public/assembly-classic.html', import.meta.url), 'utf8');
   assert.match(html, /type="range" id="assembly-progress"/);
   assert.match(html, /id="seek-back" aria-label="Seek back five seconds"/);
   assert.match(html, /id="playback-speed" aria-label="Playback speed"/);
@@ -397,7 +397,7 @@ test('assembly transitions are bounded, monotonic and end seated', () => {
 test('guide makes no acquisition or network-feed requests', async () => {
   const script = await readFile(new URL('../public/assembly.js', import.meta.url), 'utf8');
   assert.doesNotMatch(script, /EventSource|\/api\/|DetectorSource|WebSocket|simulation\.advance/);
-  const html = await readFile(new URL('../public/assembly.html', import.meta.url), 'utf8');
+  const html = await readFile(new URL('../public/assembly-classic.html', import.meta.url), 'utf8');
   assert.match(html, /\.\/assembly\.js/);
   assert.match(html, /\.\/assets\/detector\.jpg/);
 });

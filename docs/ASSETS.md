@@ -298,3 +298,21 @@ All live detector views share this enclosure loader. Cable alignment completes
 before the shared ready promise resolves, including paused and scroll-driven
 views. The assembly preserves the installed curve exactly at completion.
 The old enclosure poster is not shown while the updated home model loads.
+
+## Adapted detailed assembly workbenches
+
+The primary assembly page uses the Frame and Detector workbenches from
+[MinhTheMaverick / gLOWcost-Frames-and-Assembly](https://github.com/MinhTheMaverick/gLOWcost-Frames-and-Assembly),
+Copyright 2026 XMT.Software, under the MIT license. The complete license is
+bundled at `public/assembly-guide/LICENSE` and alongside the source snapshots
+in `scripts/reference-assembly`. Three.js r128 is bundled locally with its
+license; no external CDN is needed to run these workbenches.
+
+`python3 scripts/adapt-assembly-guide.py` regenerates the adapted pages from
+the source snapshots. Adaptations add the host navigation bridge, the site's
+light green palette, a 1.5 device pixel ratio limit and a 30 fps rendering cap,
+the supplied new grey box/lid/latch, and the two bottom-flap fixings. The lid's
+latch opens outward and closes along the side. The host left panel can be
+minimized and restored; it stays synchronized with the guide's steps. It
+starts minimized on phones. The earlier continuous assembly timeline remains
+available at `assembly-classic.html`.

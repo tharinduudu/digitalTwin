@@ -429,3 +429,10 @@ See [verification notes](VERIFICATION.md) for browser checks.
 
 Third-party CAD and libraries retain their own licences. No login credentials
 or detector data files are included in this repository.
+
+The main Assembly page now presents the detailed Frame (49 steps) and Detector
+(34 steps) workbenches adapted from XMT.Software's MIT-licensed gLOWCOST build
+guides. It keeps the site's navigation and light palette, with a minimizable
+left step panel and the newer grey readout enclosure. The original continuous
+timeline remains linked as an alternative. See `docs/ASSETS.md` for provenance
+and `scripts/adapt-assembly-guide.py` to regenerate the adapted workbenches.
