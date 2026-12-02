@@ -13,10 +13,18 @@ export const PI_HOLES = [
   [0.0615, 0.001645, -0.0035], [0.0615, 0.001645, -0.0525],
 ];
 
+// Shared source-to-scene registration for the current enclosure.
+export const READOUT_BOX_POSITION = [2.2, -4.45, 11.889];
+export function boxPointToReadout([x, y, z]) {
+  // Same Ry(180°), Rz(-90°), mm-to-cm transform used by the box mesh.
+  return new THREE.Vector3(READOUT_BOX_POSITION[0] + y / 10,
+    READOUT_BOX_POSITION[1] + x / 10, READOUT_BOX_POSITION[2] - z / 10);
+}
 export function caseMounts() {
-  // Source STL holes: x=-27.5/21.5, y=37/-21 mm; standoffs end at z=4.9 mm.
-  return [[-27.5, 37], [21.5, 37], [-27.5, -21], [21.5, -21]]
-    .map(([x, y]) => new THREE.Vector3(2.2 + x / 10, -5.1 + y / 10, 10.8 + 0.49));
+  // Centres fitted to the four support bores in the source STL (49 × 58 mm).
+  return [[34.476224, -22.518276], [34.476224, 26.481724],
+    [-23.523776, -22.518276], [-23.523776, 26.481724]]
+    .map(([x, y]) => boxPointToReadout([x, y, 7.394966]));
 }
 
 export function mountingShift(holes, targets) {
@@ -39,14 +47,56 @@ export function headerShift(socket, header) {
   return socket.clone().sub(header);
 }
 
-export function smaLeadPoints(port, index = 0) {
+export function smaLeadPoints(port, index = 0, direction = new THREE.Vector3(-1, 0, 0)) {
   const guide = cableGuide(index);
-  // Leave the upright on the connector side. Never pass behind the enclosure.
+  if (Math.abs(direction.y) > .5) {
+    const end = port.clone().addScaledVector(direction, 2.25);
+    const approach = port.clone().addScaledVector(direction, 4);
+    return [new THREE.Vector3(guide.x, approach.y, guide.z),
+      new THREE.Vector3(guide.x, approach.y, port.z),
+      new THREE.Vector3(guide.x + 1, approach.y, port.z), approach, end];
+  }
+  // Drop below the middle rail before coming out to the front. Rise again
+  // beside the enclosure, where there is no extrusion between cable and port.
+  const exitY = Math.min(port.y - 1, -2.65) - index * .22;
+  const frontZ = Math.max(13.5, port.z + .8 + index * .12);
+  const approachX = port.x - 3.1;
   return [
-    new THREE.Vector3(guide.x, port.y, guide.z),
-    new THREE.Vector3(guide.x, port.y, 12.3),
-    new THREE.Vector3(guide.x + 0.9, port.y, port.z),
-    new THREE.Vector3(port.x - 4, port.y, port.z),
+    new THREE.Vector3(guide.x, exitY, guide.z),
+    new THREE.Vector3(guide.x + .65, exitY, guide.z),
+    new THREE.Vector3(guide.x + .65, exitY, frontZ),
+    new THREE.Vector3(approachX, exitY, frontZ),
+    new THREE.Vector3(approachX, port.y, frontZ),
+    new THREE.Vector3(approachX, port.y, port.z),
     new THREE.Vector3(port.x - 2.25, port.y, port.z),
   ];
+}
+
+// Quadratic corner fillets stay inside each control-point triangle, unlike
+// interpolating splines that can bow back into a rail after routing around it.
+export function roundedCableCurve(points, radius = .22) {
+  const curve = new THREE.CurvePath();
+  let previous = points[0].clone();
+  for (let i = 1; i < points.length - 1; i++) {
+    const corner = points[i];
+    const trim = Math.min(radius, corner.distanceTo(points[i - 1]) * .35,
+      corner.distanceTo(points[i + 1]) * .35);
+    const before = corner.clone().add(points[i - 1].clone().sub(corner).normalize().multiplyScalar(trim));
+    const after = corner.clone().add(points[i + 1].clone().sub(corner).normalize().multiplyScalar(trim));
+    if (previous.distanceTo(before) > 1e-8) curve.add(new THREE.LineCurve3(previous, before));
+    curve.add(new THREE.QuadraticBezierCurve3(before, corner.clone(), after));
+    previous = after;
+  }
+  curve.add(new THREE.LineCurve3(previous, points.at(-1).clone()));
+  return curve;
+}
+
+// Preserve an installed curve exactly when an assembly part changes parent.
+export function transformCableCurve(curve, matrix) {
+  const registration = matrix.clone();
+  return new class extends THREE.Curve {
+    getPoint(t, target = new THREE.Vector3()) {
+      return curve.getPoint(t, target).applyMatrix4(registration);
+    }
+  }();
 }

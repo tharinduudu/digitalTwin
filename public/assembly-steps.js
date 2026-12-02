@@ -123,9 +123,9 @@ export const ASSEMBLY_STEPS = [
   },
   {
     id: 'case', phase: 'Readout', title: 'Mount the hinged readout box',
-    parts: 'One hinged enclosure / mounting screws and T-nuts', camera: 'readout', duration: 8,
-    actions: ['Open the attached hinged lid and mount the box centrally on the outside face of the middle horizontal rail. The lid stays attached throughout assembly.',
-      'Use its mounting wings and the T-nuts loaded into the beam grooves before closing the frame. Keep the SMA side accessible from the cable-routing upright.'],
+    parts: 'Enclosure / lid / latch / two bottom-flap screws / two T-nuts', camera: 'readout', duration: 8,
+    actions: ['Release the latch, open the attached lid and seat the U-shaped mount around the middle horizontal rail. The lid stays attached throughout assembly.',
+      'Seat the two upper tabs inside the top groove. Fasten the two bottom flaps upwards into two T-nuts in the lower groove. No readout mounting nuts are needed in the front groove.'],
     check: 'The box projects outward from the rail. It must not trap a cable between the enclosure and the beam.',
     focus: 'Readout enclosure base', offset: [0, 0, 9],
   },
@@ -156,8 +156,8 @@ export const ASSEMBLY_STEPS = [
   },
   {
     id: 'lid', phase: 'Readout', title: 'Close the hinged lid',
-    parts: 'Attached grille lid / existing hinge', camera: 'readout', duration: 5,
-    actions: ['The lid is already attached. Swing it closed around its hinge; do not detach it or slide it onto the box.',
+    parts: 'Vented gLOWCOST lid / side hinge / latch', camera: 'readout', duration: 5,
+    actions: ['The lid is already attached. Swing it closed around the supplied hinge, then engage the latch; do not detach it or slide it onto the box.',
       'Close it without catching the SMA leads or touching the circuit boards. Keep the ventilation openings clear.'],
     check: 'Open the cover once more and check the board seating and wiring before the first power-up.',
     focus: 'Hinged enclosure cover', offset: [0, 0, 9],

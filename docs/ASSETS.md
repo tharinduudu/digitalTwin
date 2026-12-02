@@ -243,3 +243,58 @@ remains available for the existing reference-photo dialogs.
   Render viewport 1200 × 1200; screenshot region x=140, y=180, w=900, h=980 removes
   empty studio margins. No physical geometry was scaled or retouched. The render
   page waits for CAD loading and removes only the explanatory rulers.
+
+## New side-opening readout enclosure
+
+`public/assets/readout-box-v2.glb` contains the supplied `Readout_box.stl`,
+`Readout_lid.stl`, and `Readout_latch.stl`. Source triangles and dimensions are
+retained (152,854 / 78,592 / 3,892 triangles). Shared vertex positions are
+indexed; facet normals are rendered with flat shading. The combined file is
+approximately 4.2 MB. Each mesh is recentered independently; the original
+centres and source SHA-256 digests are included in the GLB extras.
+
+Regenerate from the original STL directory using Python with NumPy:
+
+```sh
+python3 scripts/prepare-readout-box.py /path/to/Readout_Box_STLs
+```
+
+`public/readout-enclosure.js` converts millimetres to scene centimetres and
+places the separate parts. The box and lid have independent rotations: the
+box turns 90° counterclockwise and the lid 90° clockwise from the earlier
+rail-mounted presentation. The circuit retains its earlier vertical pose.
+The two upper mounting tabs are seated inside the middle rail’s top groove,
+aligned to its z=11.16 cm centreline and below the top shoulders. The latch is a child of
+the lid and pivots through its two notch centres (recentered source datum
+[-33.618713, 35.6541, -0.7978065] mm), so it travels with the lid. It releases
+before the lid opens. The supplied files are separate print exports rather
+than a constrained CAD assembly: registration, hinge travel and latch release
+are visualization placements inferred from their features, not a tolerance or
+mechanical clearance validation. The box, lid and latch share the requested grey plastic display finish. The four Pi supports
+use the source's 49 × 58 mm pattern. The older `case-base.stl` and `case-lid.stl`
+remain in the repository for provenance, but are no longer used by the twin.
+
+The current readout mount uses two upper tabs inside the top groove and two
+bottom-flap screws entering upwards into two T-nuts in the lower groove.
+The old front-groove readout mount and its display bar are removed. The assembly
+nut-loading sequence and nut map identify these two nuts as lower-groove
+readout fixings. This does not remove the middle rail's frame-joint fixings.
+
+The closed latch folds 90 degrees back along the side wall, rather than lying
+across the front face. Release unfolds it around the same lid-notch axis.
+
+The Pi mounting targets are fitted to the four support bores in the new box
+STL and use the same source-to-scene registration as the enclosure mesh.
+Updating the supports raises the electronics by about 17.5 mm and shifts them
+about 4 mm sideways from the earlier placement. The readout PCB follows the
+Pi GPIO header; board screws and external cable anchors follow the same targets.
+
+All three enclosure parts use the same grey nonmetallic material (roughness
+0.8). Coax leaves below the middle rail before curving forward and rising
+beside the enclosure. Quadratic corner fillets avoid spline overshoot into
+extrusions. The latch releases outwards, away from the side wall.
+
+All live detector views share this enclosure loader. Cable alignment completes
+before the shared ready promise resolves, including paused and scroll-driven
+views. The assembly preserves the installed curve exactly at completion.
+The old enclosure poster is not shown while the updated home model loads.

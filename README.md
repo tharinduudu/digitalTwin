@@ -339,7 +339,9 @@ along the fibre towards those ends after a tile crossing. The light is slowed
 down so the process can be seen; it does not predict photon travel times or
 the amount of light collected.
 
-The readout cover and base come from the supplied enclosure STL. The readout
+The current readout box, side-opening lid and latch come from the three newer
+supplied enclosure STLs. The enclosure parts rotate independently of the circuit. The latch
+releases before the lid swings around its hinge; the same motion is used in the detector and assembly views. The readout
 PCB is exported from KiCad, including its components. The Pi is Raspberry Pi's
 own Pi 5 STEP model. See [the asset notes](docs/ASSETS.md) for sources,
 dimensions, and instructions for making the browser files again.

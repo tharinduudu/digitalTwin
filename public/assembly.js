@@ -1,3 +1,5 @@
+import { transformCableCurve } from './readout-placement.js';
+import { setReadoutOpening } from './readout-enclosure.js';
 import * as THREE from 'three';
 import { TelescopeScene } from './scene.js';
 import { applyStudioAppearance } from './studio-appearance.js';
@@ -205,7 +207,7 @@ class AssemblyScene extends TelescopeScene {
     const mountingNuts = [
       ...parts.lowerSheetFasteners.map(object => ({ object, role: 'acrylic', location: 'Lower groove' })),
       ...parts.upperSheetFasteners.map(object => ({ object, role: 'acrylic', location: 'Upper groove' })),
-      ...parts.enclosureFasteners.map(object => ({ object, role: 'case', location: 'Outside groove' })),
+      ...parts.enclosureFasteners.map(object => ({ object, role: 'case', location: 'Lower groove' })),
     ];
     for (const { object: fastener, role, location } of mountingNuts) {
       const nut = fastener.children.at(-1);
@@ -389,9 +391,10 @@ class AssemblyScene extends TelescopeScene {
       const route = new THREE.CurvePath();
       // The installed path is already aligned with the measured PCB connector positions.
       for (const mesh of [this.beamCables[index], this.readoutLeads[index]]) {
-        const points = mesh.geometry.parameters.path.getSpacedPoints(40)
-          .map(point => group.worldToLocal(mesh.localToWorld(point)));
-        route.add(new THREE.CatmullRomCurve3(points));
+        group.updateWorldMatrix(true, false);
+        mesh.updateWorldMatrix(true, false);
+        const registration = group.matrixWorld.clone().invert().multiply(mesh.matrixWorld);
+        route.add(transformCableCurve(mesh.geometry.parameters.path, registration));
       }
       const lead = createCarriedCoax(route, this.black);
       group.add(lead.group);
@@ -554,7 +557,7 @@ class AssemblyScene extends TelescopeScene {
     const angle = current === 'lid' && !this.previewComplete && this.progress < 1
       ? hingedCoverAngle(this.progress) : this.boxOpen ? 1.9 : 0;
     this.lidAngle = angle;
-    this.lid.rotation.set(Math.PI - angle, 0, 0);
+    setReadoutOpening(this, angle);
     this.container.dataset.lidAngle = angle.toFixed(3);
     const routingStep = stepNumber('coax');
     this.carriedLeads.forEach((lead, index) => {

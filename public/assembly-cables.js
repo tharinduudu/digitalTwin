@@ -43,7 +43,7 @@ export function createCarriedCoax(route, material) {
         const seated = smoothAssembly(progress * 1.5 - index / (loosePoints.length - 1) * 0.5);
         return point.clone().lerp(routedPoints[index], seated);
       });
-      const curve = new THREE.CatmullRomCurve3(points);
+      const curve = progress >= 1 ? route : new THREE.CatmullRomCurve3(points);
       cable.geometry.dispose();
       cable.geometry = new THREE.TubeGeometry(curve, 80, 0.055, 6, false);
       plug.position.copy(points.at(-1));

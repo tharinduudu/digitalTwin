@@ -1,9 +1,10 @@
+import { setReadoutOpening } from './readout-enclosure.js';
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { ReadoutHardware } from './hardware.js';
 import { acceptanceProfile } from './acceptance.js';
 import { installMechanicalParts } from './mechanics.js';
-import { cableGuide, smaLeadPoints, READOUT_X, piCableAnchors } from './readout-placement.js';
+import { cableGuide, smaLeadPoints, READOUT_X, piCableAnchors, roundedCableCurve } from './readout-placement.js';
 import { createRulers } from './rulers.js';
 import { TILE_HEIGHTS, TILE_OUTLINE, FLOOR_Y, ENGRAVING_OPACITY, SCINTILLATOR_OPACITY } from './detector-geometry.js';
 import { DISPLAY_NS_PER_SECOND, pointAtTime } from './muon-transport.js';
@@ -105,7 +106,8 @@ export class TelescopeScene {
       this.loadError = error;
       console.error('Mechanical CAD', error);
     })
-      .then(() => this.hardware.load());
+      .then(() => this.hardware.load())
+      .then(() => { this.alignReadoutPorts(); });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#080a09', roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = FLOOR_Y;
@@ -251,7 +253,7 @@ export class TelescopeScene {
     }));
     lettering.position.set(-3.8, 3.1, 0.2);
     this.lid.add(lettering);
-    this.box(12, 0.7, 0.35, 2.2, -0.9, 10.6, this.darkMetal);
+    this.legacyReadoutMount = this.box(12, 0.7, 0.35, 2.2, -0.9, 10.6, this.darkMetal);
     this.fallbackHinges = [];
     for (const x of [0, 2.2, 4.4]) this.fallbackHinges.push(this.box(1.2, 0.4, 0.7, x, -0.45, 14.6, this.silver));
 
@@ -296,6 +298,16 @@ export class TelescopeScene {
     plug([1.2, 0.95, 0.5], usbC.clone().add(new THREE.Vector3(-0.9, 0, 0)), this.black);
     plug([1.17, 1.2, 0.85], ethernet.clone().add(new THREE.Vector3(0, -0.5, 0)), clearPlug);
     plug([1.3, 0.85, 0.95], ethernet.clone().add(new THREE.Vector3(0, -1.4, 0)), blue);
+    if (Math.abs(this.readout.rotation.z) > .01) {
+      const startPower = this.readout.localToWorld(usbC.clone().add(new THREE.Vector3(-1.5, 0, 0)));
+      const startNetwork = this.readout.localToWorld(ethernet.clone().add(new THREE.Vector3(0, -1.8, 0)));
+      const power = this.cable([startPower.toArray(), [startPower.x, startPower.y - 3, startPower.z + 1],
+        [-7, -17.4, 16], [-5, FLOOR_Y + .2, 19], [5, FLOOR_Y + .2, 21]], this.black, .18);
+      const network = this.cable([startNetwork.toArray(), [startNetwork.x + 3, startNetwork.y - 2, startNetwork.z],
+        [8, FLOOR_Y + .26, 18], [15, FLOOR_Y + .26, 16]], blue, .24);
+      this.readout.attach(power); this.readout.attach(network);
+      this.piCables.push(power, network);
+    } else {
     const power = this.cable([[usbC.x - 1.5, usbC.y, usbC.z],
       [-5.2, usbC.y, usbC.z], [-6, -11, usbC.z + 0.3],
       [-7, -17.4, 16], [-5, FLOOR_Y + 0.2, 19], [5, FLOOR_Y + 0.2, 21]], this.black, 0.18);
@@ -304,6 +316,7 @@ export class TelescopeScene {
       [8, FLOOR_Y + 0.26, 18], [15, FLOOR_Y + 0.26, 16]], blue, 0.24);
     this.readout.add(power, network);
     this.piCables.push(power, network);
+    }
   }
 
   buildRoomField() {
@@ -367,13 +380,14 @@ export class TelescopeScene {
       this.readoutBoots[i].position.set(port.x - 1.35, port.y, port.z);
       this.readoutSockets[i].position.set(port.x - 0.45, port.y, port.z);
       const world = this.readout.localToWorld(port.clone());
-      const points = smaLeadPoints(world, i);
+      const direction = new THREE.Vector3(-1, 0, 0).transformDirection(this.readout.matrixWorld);
+      const points = smaLeadPoints(world, i, direction);
       this.readoutLeads[i].geometry.dispose();
-      this.readoutLeads[i].geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 30, 0.055, 6, false);
+      this.readoutLeads[i].geometry = new THREE.TubeGeometry(roundedCableCurve(points), 80, 0.055, 6, false);
       this.beamCables[i].geometry.dispose();
       const guide = cableGuide(i);
       const vertical = [new THREE.Vector3(guide.x, TILE_Y[i] - 0.95, guide.z),
-        new THREE.Vector3(guide.x, world.y, guide.z)];
+        new THREE.Vector3(guide.x, points[0].y, guide.z)];
       this.beamCables[i].geometry = new THREE.TubeGeometry(new THREE.LineCurve3(...vertical), 1, 0.055, 6, false);
     });
     this.terminator.position.copy(ports[3]).add(new THREE.Vector3(-0.5, 0, 0));
@@ -526,10 +540,7 @@ export class TelescopeScene {
     if (!this.paused) this.updateTracks(dt);
     const targetAngle = this.boxOpen ? 1.9 : 0;
     this.lidAngle += (targetAngle - this.lidAngle) * Math.min(1, dt * 7);
-    if (this.sourceCaseReady) {
-      this.lid.rotation.y = 0;
-      this.lid.rotation.x = Math.PI - this.lidAngle;
-    } else this.lid.rotation.y = this.lidAngle;
+    setReadoutOpening(this, this.lidAngle);
     this.alignReadoutPorts();
     if (!this.paused) this.hardware.update(dt);
     this.updateLabels();

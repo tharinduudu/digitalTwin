@@ -1,3 +1,4 @@
+import { setReadoutOpening } from './readout-enclosure.js';
 import * as THREE from 'three';
 import { TelescopeScene } from './scene.js';
 import { ScintillationScene } from './scintillation-scene.js';
@@ -28,7 +29,7 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
       applyStudioAppearance(view);
       await view.ready;
       if (view.loadError) throw view.loadError;
-      if (view.sourceCaseReady) view.lid.rotation.set(Math.PI, 0, 0);
+      setReadoutOpening(view, 0);
       view.setCutaway(false);
     } catch (error) {
       view?.renderer.domElement.remove();

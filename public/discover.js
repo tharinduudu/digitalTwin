@@ -157,6 +157,7 @@ async function loadHero() {
   } catch (error) {
     if (hero) hero.suspendRendering = true;
     heroContainer.hidden = true;
+    $('hero-poster').textContent = 'The detector preview could not load. Try reloading this page.';
     console.error(error);
   }
 }

@@ -1,3 +1,4 @@
+import { installReadoutEnclosure } from './readout-enclosure.js';
 import * as THREE from 'three';
 import { STLLoader } from './vendor/loaders/STLLoader.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
@@ -32,11 +33,12 @@ export async function installMechanicalParts(view) {
     enclosure: [], enclosureFasteners: [],
   };
   const loader = new STLLoader();
-  const [post, rail, tile, holder, base, lid, acrylic, fibre, sipm] = await Promise.all([
-    ...['extrusion-post', 'extrusion-rail', 'tile', 'holder', 'case-base', 'case-lid'].map(name => loader.loadAsync(`./assets/${name}.stl`)),
+  const [post, rail, tile, holder, acrylic, fibre, sipm, readoutCase] = await Promise.all([
+    ...['extrusion-post', 'extrusion-rail', 'tile', 'holder'].map(name => loader.loadAsync(`./assets/${name}.stl`)),
     fetch('./assets/acrylic.json').then(r => r.json()),
     fetch('./assets/fibre-path.json').then(r => r.json()),
     new GLTFLoader().loadAsync('./assets/sipm.glb'),
+    new GLTFLoader().loadAsync('./assets/readout-box-v2.glb'),
   ]);
   const mesh = (geometry, material, position) => {
     const object = new THREE.Mesh(geometry, material);
@@ -151,25 +153,6 @@ export async function installMechanicalParts(view) {
       '#include <map_fragment>\ndiffuseColor.rgb = vec3(0.96, 0.99, 0.97);');
   };
 
-  // Replace the photographic approximation with the enclosure supplied as STL.
-  for (const old of [...view.caseShellMeshes, ...view.fallbackHinges]) { old.removeFromParent(); old.geometry.dispose(); }
-  base.scale(0.1, 0.1, 0.1);
-  const enclosureBase = mesh(base, view.silver, [2.2, -5.1, 10.8]);
-  view.readout.add(enclosureBase);
-  parts.enclosure.push(enclosureBase);
-  // These three slots belong to the supplied enclosure's mounting wings.
-  for (const [x, y] of [[-63.276, 41.097], [66.9, 41.4], [0, -87.198]]) {
-    const screw = socketFastener(view.silver, 0.8);
-    screw.position.set(2.2 + x / 10, -5.1 + y / 10, 11.02);
-    view.readout.add(screw);
-    parts.enclosureFasteners.push(screw);
-  }
-  for (const old of [...view.lid.children]) { view.lid.remove(old); old.geometry?.dispose(); }
-  lid.scale(0.1, 0.1, 0.1);
-  const cover = new THREE.Mesh(lid, view.silver);
-  cover.castShadow = true;
-  view.lid.add(cover);
-  view.lid.position.set(2.2, 0.09, 12.42);
-  view.sourceCaseReady = true;
+  installReadoutEnclosure(view, parts, readoutCase.scene);
   view.mechanicsReady = true;
 }

@@ -46,7 +46,7 @@ export function orderRailNuts(nuts, axis, across) {
     || b[0].rest[across] - a[0].rest[across]);
   const ordered = groups.flatMap(group => {
     const sheet = group.find(nut => nut.role === 'acrylic');
-    const groove = sheet?.location || (group.some(nut => nut.role === 'case') ? 'Outside groove' : 'Bracket groove');
+    const groove = sheet?.location || (group.some(nut => nut.role === 'case') ? group.find(nut => nut.role === 'case').location || 'Lower groove' : 'Bracket groove');
     return [...group].sort((a, b) => b.rest[axis] - a.rest[axis])
       .map((nut, order) => ({ ...nut, order, count: group.length, groove }));
   });
