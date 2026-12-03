@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadPreparedBoard } from './prepared-board.js';
 import { loadCad } from './cad-loader.js';
 import { mergeGeometries } from './vendor/utils/BufferGeometryUtils.js';
 import { headerShift, PI_HOLES, caseMounts, mountingShift } from './readout-placement.js';
@@ -9,6 +10,20 @@ const boardAxes = new THREE.Matrix4().makeBasis(
   new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0));
 
 export async function loadBoard(url, position, indicatorNames = [], headerName) {
+  const source = new URL(url, document.baseURI);
+  const file = source.pathname.split('/').pop();
+  if ((file === 'readout-assembly.glb' && headerName === 'J2') ||
+      (file === 'raspberry-pi.glb' && headerName === 'OBJ3742')) {
+    try {
+      const prepared = new URL(source);
+      prepared.pathname += '.render.bin.gz';
+      return await loadPreparedBoard(prepared, position, indicatorNames, headerName);
+    } catch (error) { console.warn('Prepared CAD unavailable; using source model.', error); }
+  }
+  return loadBoardSource(url, position, indicatorNames, headerName);
+}
+
+export async function loadBoardSource(url, position, indicatorNames = [], headerName) {
   const { scene, parser } = await loadCad(url);
   scene.updateMatrixWorld(true);
   const converter = headerName === 'J2' ? seatConverter(scene) : null;
@@ -66,13 +81,16 @@ export async function loadBoard(url, position, indicatorNames = [], headerName) 
   const center = new THREE.Box3().setFromObject(body).getCenter(new THREE.Vector3());
   body.position.copy(new THREE.Vector3(...position).sub(center));
   body.updateMatrixWorld(true);
-  const ports = ['J3', 'J4', 'J5', 'J6'].map(name => {
+  const localPorts = ['J3', 'J4', 'J5', 'J6'].map(name => {
     const node = scene.getObjectByName(name);
-    return node ? body.localToWorld(new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3())) : null;
+    return node ? new THREE.Box3().setFromObject(node).getCenter(new THREE.Vector3()) : null;
   });
-  const mounts = headerName === 'OBJ3742'
-    ? PI_HOLES.map(p => new THREE.Vector3(...p).applyMatrix4(body.matrix)) : [];
-  return { body, indicators, ports, mounts, converter, header: header.applyMatrix4(body.matrix) };
+  const ports = localPorts.map(point => point ? body.localToWorld(point.clone()) : null);
+  const localMounts = headerName === 'OBJ3742' ? PI_HOLES.map(p => new THREE.Vector3(...p)) : [];
+  const mounts = localMounts.map(p => p.clone().applyMatrix4(body.matrix));
+  const localHeader = header.clone();
+  return { body, indicators, ports, mounts, converter, header: header.applyMatrix4(body.matrix),
+    localPorts, localMounts, localHeader };
 }
 
 export class ReadoutHardware extends THREE.Group {

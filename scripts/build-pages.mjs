@@ -1,3 +1,4 @@
+import { verifyPreparedAssets } from './verify-prepared-assets.mjs';
 import { compressCad } from './compress-cad.mjs';
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const output = resolve(root, 'dist');
 await mkdir(output, { recursive: true });
 const revision = (process.env.GITHUB_SHA || 'preview').slice(0, 12);
+await verifyPreparedAssets();
 await compressCad();
 // Publish only browser assets. SSH code and local configuration stay out.
 await cp(resolve(root, 'public'), resolve(output, revision), { recursive: true });

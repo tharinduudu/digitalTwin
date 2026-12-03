@@ -451,3 +451,16 @@ configuration. Original GLBs remain available as a compatibility fallback.
 The detector starts mechanical and electronics loads concurrently, then reveals
 the complete model. Run `node scripts/compress-cad.mjs` after changing a source
 GLB if you are previewing `public/` directly instead of running the static build.
+
+For faster board startup, prepared render meshes avoid rebuilding the source
+CAD hierarchy in the visitor's browser. The existing surfaces and mounting
+coordinates are retained; the build rejects caches whose source CAD or
+preparation code has changed. After editing the board CAD, hardware transforms
+or surface adjustments, run:
+
+```sh
+node --import ./scripts/register-three.mjs scripts/prepare-board-models.mjs
+```
+
+Detector and Experiment also instance identical fixed frame details. Moving parts and the
+Assembly and Inside a tile experiences remain independent.

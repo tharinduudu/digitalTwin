@@ -1,4 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Detector CAD render</title><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><style>html,body,#render{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}#status{position:absolute;top:12px;left:12px}</style></head><body><div id="render"></div><span id="status">Loading source CAD</span><script type="module">
+import {batchStaticFrame} from './static-frame.js';
+const started=performance.now();
 import {TelescopeScene} from './scene.js';
 import {applyStudioAppearance} from './studio-appearance.js';
 const view=new TelescopeScene(document.querySelector('#render'));
@@ -7,5 +9,15 @@ await view.ready;
 if(view.loadError||view.hardware.state.error)throw view.loadError||new Error(view.hardware.state.error);
 view.scene.getObjectByName('Centimetre rulers')?.removeFromParent();
 view.camera.fov=40;view.camera.position.set(48,33,64);view.controls.target.set(0,-2,0);view.controls.update();view.camera.updateProjectionMatrix();
-view.renderer.render(view.scene,view.camera);document.querySelector('#status').hidden=true;document.querySelector('#render').dataset.ready='true';
+view.renderer.render(view.scene,view.camera);
+if(new URLSearchParams(location.search).has('benchmark')){
+ const before={calls:view.renderer.info.render.calls,triangles:view.renderer.info.render.triangles};
+ const gl=view.renderer.getContext(),a=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
+ gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,a);
+ const t0=performance.now(),batch=batchStaticFrame(view);view.renderer.render(view.scene,view.camera);
+ const after={calls:view.renderer.info.render.calls,triangles:view.renderer.info.render.triangles};
+ const b=new Uint8Array(a.length);gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,b);
+ let delta=0,changed=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);delta+=d;if(d)changed++;}
+ document.querySelector('#status').textContent=JSON.stringify({loadMs:Math.round(t0-started),batchMs:Math.round(performance.now()-t0),before,after,changedColorChannels:changed,meanColorDifference:delta/a.length,originals:batch.originals,batches:batch.draws});
+}else document.querySelector('#status').hidden=true;document.querySelector('#render').dataset.ready='true';
 </script></body></html>

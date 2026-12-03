@@ -1,3 +1,4 @@
+import { batchStaticFrame } from './static-frame.js';
 import { TelescopeScene } from './scene.js';
 import { applyStudioAppearance } from './studio-appearance.js';
 import { historyChart, sparkline } from './charts.js';
@@ -15,7 +16,8 @@ let presentation = false;
 const formatTime = ms => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 const icons = () => window.lucide?.createIcons();
 
-try { scene = new TelescopeScene($('scene')); applyStudioAppearance(scene); }
+try { scene = new TelescopeScene($('scene')); applyStudioAppearance(scene);
+  scene.ready.then(()=>batchStaticFrame(scene)).catch(error=>console.error('Frame preparation',error)); }
 catch (error) { $('render-error').hidden = false; console.error(error); }
 icons();
 

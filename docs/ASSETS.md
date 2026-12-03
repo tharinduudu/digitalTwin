@@ -337,3 +337,30 @@ the enclosure and small GLB parts, this group shrinks from 55.78 MB to 5.50 MB.
 `cad-bytes.js` handles both raw gzip and servers that decompress the HTTP response,
 with the original GLB as a fallback for unsupported browsers or missing copies.
 This improves network transfer, not the models’ decoded memory requirements.
+
+### Prepared board render meshes
+
+`*.glb.render.bin.gz` stores the same material batches previously assembled by
+`loadBoardSource` in every browser. Generation runs the existing CAD transforms
+and converter seating on the workstation. Identical Float32 position/normal
+pairs share an index; no triangle, surface or component is removed. The format
+uses reversible XOR/delta encoding, byte shuffling and gzip. Runtime preparation
+avoids reconstructing thousands of CAD nodes and merging their geometries.
+
+Regenerate with Node.js 22.15 or later:
+
+```sh
+node --import ./scripts/register-three.mjs scripts/prepare-board-models.mjs
+```
+
+The static build checks source and preparation-code hashes to reject stale
+caches. `verify-prepared-boards.mjs` compares expanded triangles and normals
+bit-for-bit, material properties and all ports, headers, mounting datums and
+converter seating against the source-loading path. Original GLBs remain the
+compatibility fallback. The two prepared board downloads total about 4.54 MB.
+
+On Detector and Experiment, repeated opaque frame parts use shared instanced meshes. The
+lid, latch, tiles, optical effects and sensors remain separate. A local browser
+check reduced render calls from 471 to 340, adding about 15 ms of setup; mean
+8-bit colour-channel difference in the before/after render was below 0.001.
+The assembly and tile extraction pages retain their independent movable parts.

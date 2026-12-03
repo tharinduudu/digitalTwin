@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { batchStaticFrame } from './static-frame.js';
 import { TelescopeScene } from './scene.js';
 import { decodeSnapshot } from './network-data.js';
 import { createLabBench } from './lab-bench.js';
@@ -165,7 +166,7 @@ try{
   for(let i=1;i<path.length;i++)if(time<=path[i].timeNs){const a=path[i-1],b=path[i],f=Math.max(0,(time-a.timeNs)/(b.timeNs-a.timeNs));p=a.position.map((v,j)=>v+(b.position[j]-v)*f);break;}
   visualHead.position.set(...p);
  };
- scene.ready.then(()=>{scene.alignReadoutPorts();updateOrientation();$('experiment-scene').dataset.ready='true';});
+ scene.ready.then(()=>{scene.alignReadoutPorts();updateOrientation();batchStaticFrame(scene);$('experiment-scene').dataset.ready='true';});
 }catch(error){console.error(error);$('visual-status').textContent='3D unavailable. The experiment controls and numerical calculation still work.';}
 for(const id of ['tilt','azimuth'])$(id).addEventListener('input',updateOrientation);
 for(const button of document.querySelectorAll('[data-tilt]'))button.onclick=()=>{$('tilt').value=button.dataset.tilt;updateOrientation();};
