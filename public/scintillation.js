@@ -77,7 +77,8 @@ function draw(){
   }
   ctx.fillStyle='#805d2c';ctx.fillRect(x+size*.06,y+size*.04,15,15);text('SiPM',x,y+size+24,'#805d2c');text('Source groove · top view',x,h-20,'#637458',11);
  }else{
-  const x=w*.25,y=55,size=Math.min(w*.4,h*.4,130);text('Silicon photomultiplier (SiPM)',x,30,'#556e48',12);
+  const size=Math.min(w*.44,h*.36,230),x=(w-size)/2,y=Math.max(48,h*.1);
+  text('Silicon photomultiplier (SiPM)',Math.max(12,x-24),30,'#556e48',12);
   const cellY = y + size * .5;
   const arrival = .23;
   const photonProgress = Math.min(1, t / arrival);
@@ -94,15 +95,16 @@ function draw(){
    dot(photonX,cellY,4,'#44814b');
   }
   text(t < arrival ? 'Photon arriving' : 'Microcell fires',12,cellY+30,'#467642',11);
-  const base = h - 65;
-  line(x,base,w*.87,base,'#789169');
+  const base = h - 52, pulseLeft = w*.08, pulseWidth = w*.84;
+  const pulseHeight = h*.30;
+  line(pulseLeft,base,pulseLeft+pulseWidth,base,'#789169');
   ctx.strokeStyle='#a06a2b';
-  ctx.lineWidth=2;
+  ctx.lineWidth=3;
   ctx.beginPath();
   for (let i = 0; i <= 150; i++) {
    const q = pulseProgress * i / 150;
    const voltage = Math.exp(-q * 8) - Math.exp(-q * 60);
-   const xx = x + q * (w * .62), yy = base - voltage * 70;
+   const xx = pulseLeft + q * pulseWidth, yy = base - voltage * pulseHeight;
    if (i === 0) ctx.moveTo(xx,yy);
    else ctx.lineTo(xx,yy);
   }
