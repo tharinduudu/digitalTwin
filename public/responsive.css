@@ -290,3 +290,24 @@ body[data-page="network"] .location-label{max-width:240px;overflow:hidden;text-o
  #extraction-scene,#tile-explorer .tile-physics #optical-canvas{height:118px;}
  #tile-explorer .stage-copy{padding:8px 12px;}
 }
+
+/* Shared gLOWCOST / Georgia State identity, matching the main site's attribution. */
+.site-header .site-identity{grid-template-columns:94px auto;grid-template-rows:auto auto auto;gap:0 12px;}
+.site-header .site-brand{grid-row:1 / 4;}
+.site-header .site-brand img{width:94px;height:72px;object-fit:contain;transform:scale(1.14);}
+.site-header .site-experience{grid-column:2;grid-row:1;font-size:1.2rem;}
+.site-header .site-university{grid-column:2;grid-row:2;font-size:.6875rem;font-weight:700;letter-spacing:.035em;color:#0039a6;line-height:1.3;}
+.site-header .site-origin{grid-column:2;grid-row:3;font-size:.6875rem;}
+@media(max-width:900px){
+ .site-header .site-identity{grid-template-columns:72px auto;gap:0 10px;}
+ .site-header .site-brand img{width:72px;height:56px;transform:scale(1.1);}
+ .site-header .site-experience{font-size:1.125rem;}
+ .site-header .site-university{font-size:.625rem;}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .site-header .site-identity{grid-template-columns:46px auto;gap:0 6px;}
+ .site-header .site-brand img{width:46px;height:46px;transform:scale(1.1);}
+ .site-header .site-experience{font-size:.9375rem;}
+ .site-header .site-university{font-size:.5625rem;letter-spacing:0;white-space:nowrap;}
+ .site-header .site-origin{font-size:.5625rem;}
+}
