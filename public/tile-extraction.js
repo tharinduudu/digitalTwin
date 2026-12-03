@@ -44,7 +44,7 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
     light.glow.material.blending = THREE.NormalBlending;
     const glowRadius = light.glow.geometry.parameters.radius;
     light.glow.geometry.dispose();
-    light.glow.geometry = new THREE.TubeGeometry(light.curve, 400, glowRadius * 1.8, 6, false);
+    light.glow.geometry = new THREE.TubeGeometry(light.curve, 400, glowRadius * 2.8, 6, false);
     light.glow.renderOrder = 8;
     const tile = new THREE.Group();
     tile.position.y = TILE_HEIGHTS[0];
@@ -89,9 +89,12 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
         const travel = Math.max(1, bounds.height - panel.offsetHeight);
         const headerHeight = document.querySelector('.site-header')?.offsetHeight || 0;
         panel.style.top = `${Math.min(headerHeight + 8, innerHeight - panel.offsetHeight - 8)}px`;
-        const scrollProgress = clamp((headerHeight + 8 - bounds.top) / travel);
+        // Begin while the scene is entering view, before it reaches its sticky stop.
+        const lead = Math.min(180, innerHeight * .25);
+        const scrollProgress = clamp((headerHeight + 8 + lead - bounds.top) / (travel + lead));
+        panel.style.setProperty('--tile-progress', `${scrollProgress * 100}%`);
         const cue = document.querySelector('#tile-scroll-cue');
-        if (cue) cue.innerHTML = reduced.matches ? 'Choose a stage below' : scrollProgress >= .995 ? 'Continue below <span aria-hidden="true">↓</span>' : '<span aria-hidden="true">↓</span> Keep scrolling';
+        if (cue) cue.innerHTML = reduced.matches ? 'Choose a stage below' : scrollProgress >= .995 ? 'Continue below <span aria-hidden="true">↓</span>' : scrollProgress < .32 ? 'Scroll to open <span aria-hidden="true">↓</span>' : 'Scroll to follow the light <span aria-hidden="true">↓</span>';
         const extractionEnd = .32;
         const progress = reduced.matches ? 1 : clamp(scrollProgress / extractionEnd);
         const width = host.clientWidth;
@@ -114,9 +117,9 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
     }
 
     function updateExtraction(progress) {
-      const undo = ease(clamp(progress * 3));
-      const uncover = ease(clamp((progress - .13) * 2.6));
-      const lift = ease(clamp((progress - .45) / .48));
+      const undo = clamp(progress * 3);
+      const uncover = ease(clamp((progress - .03) / .5));
+      const lift = ease(clamp((progress - .35) / .58));
       const focus = ease(clamp((progress - .12) / .88));
       fasteners.forEach(part => move(part, undo * 6 + uncover * 12, -uncover * 20));
       lid.forEach(part => move(part, uncover * 11, -uncover * 20));
@@ -137,7 +140,7 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
       panel.dataset.interacting = String(ready);
 
       const narrowFit = Math.max(1, .98 * host.clientHeight / Math.max(1, host.clientWidth));
-      const distance = (.79 - .42 * focus) * narrowFit;
+      const distance = (.79 - .49 * focus) * narrowFit;
       view.controls.target.set(-2 + 6 * focus, -1 + (tile.position.y + 1) * focus, 0);
       view.camera.position.copy(view.controls.target);
       view.camera.position.x += 51 * distance;
@@ -145,9 +148,9 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
       view.camera.position.z += 67 * distance;
       view.controls.update();
 
-      caption.textContent = ready ? 'Keep scrolling to follow the particle interaction.'
-        : progress < .13 ? 'Scroll to lift out the top scintillator.'
-        : progress < .45 ? 'The fasteners, acrylic and liner lift away.'
+      caption.textContent = ready ? 'Keep scrolling — follow the particle and its light.'
+        : progress < .03 ? 'Scroll to open the detector ↓'
+        : progress < .35 ? 'The fasteners, acrylic and liner lift away.'
         : 'The top tile lifts out with its fibre and sensor.';
     }
 
@@ -157,6 +160,6 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
     view.controls.addEventListener('change', redraw);
     reduced.addEventListener('change', redraw);
     redraw();
-  });
+  }, { rootMargin: '600px 0px' });
   observer.observe(section);
 }

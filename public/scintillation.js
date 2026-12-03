@@ -1,23 +1,30 @@
 import { setupTileExtraction } from './tile-extraction.js';
-import { OPTICAL_WINDOW_NS } from './tile-photons.js';
+import { pointOnFibre } from './fibre-collection.js';
+import { pointAtTime } from './muon-transport.js';
 import { traceMuon } from './muon-transport.js';
 import { TILE_HEIGHTS } from './detector-geometry.js';
 const $=id=>document.getElementById(id);
 const stages=[
  ['Energy deposition','A charged particle transfers energy to electrons in the plastic. Excitation and ionization leave the material with energy to release. Only some of that deposited energy becomes light.','The moving muon is a teaching marker. Energy transfer explains the physical process; this detector does not measure the muon’s energy or the deposited energy.'],
  ['Molecular excitation','Energy can reach fluorescent molecules in an organic scintillator. They enter excited electronic states, with energy also distributed among molecular vibrations.','These are conceptual molecular energy levels, not circular electron orbits. The supplied tile’s specific fluorescent formulation is not known here.'],
- ['Relaxation and fluorescence','Some energy is lost without light, including through vibrational relaxation. A radiative transition emits a photon as the molecule returns towards a lower electronic state.','The blue points show a sample of photons spreading through the plastic and reflecting at its surfaces.'],
- ['Collection by the WLS fibre','Light spreads through the tile. Some reaches the wavelength-shifting fibre, is absorbed and re-emitted at a longer wavelength. A fraction travels along the fibre towards the sensor.','The fibre path follows the supplied groove section. Travelling dots show the idea; their number, speed and collection efficiency are not a photon-transport calculation.'],
+ ['Relaxation and fluorescence','Some energy is lost without light, including through vibrational relaxation. A radiative transition emits a photon as the molecule returns towards a lower electronic state.','Blue light spreads through the plastic. Selected paths that reach the fibre are highlighted so you can follow collection.'],
+ ['Collection by the WLS fibre','Light spreads through the tile. Some reaches the wavelength-shifting fibre, is absorbed and re-emitted at a longer wavelength. A fraction travels along the fibre towards the sensor.','Follow blue light to the fibre, then green light along it. Re-emission changes the wavelength and direction; only some light is trapped. Paths are highlighted for visibility, not to predict collection efficiency.'],
  ['A SiPM avalanche','A photon absorbed by the silicon photomultiplier can trigger an avalanche in a biased microcell. The combined cell signals form an electrical pulse for the readout.','Arrival does not guarantee detection. Photon detection probability, dark noise and microcell response are not calculated in this illustration.'],
 ];
 // Presentation seconds for each stage. The slider uses normalized stage progress.
-const stageSeconds = [0.95, 1.2, 5.75, 1.3, 1.7];
+const stageSeconds = [0.95, 1.2, 5.75, 5.5, 1.7];
 let phase=0,playing=false,last,groove=[];
 let playbackFrame;
 let displayedStage = -1;
 let tileView;
 for(const b of document.querySelectorAll('[data-tile-view]'))b.onclick=()=>tileView?.setView(b.dataset.tileView);
 const canvas=$('optical-canvas'),ctx=canvas.getContext('2d');
+// Compact screens keep the main explanation in view; model detail stays available.
+const compactLesson=matchMedia('(max-height:740px), (max-width:380px)');
+function updateModelNotes(){document.querySelector('.stage-note').open=!compactLesson.matches;}
+compactLesson.addEventListener('change',updateModelNotes);
+updateModelNotes();
+
 const buttons=stages.map((stage,i)=>{const b=document.createElement('button');b.textContent=`${i+1} ${['Energy','Excitation','Light','Fibre','Signal'][i]}`;b.setAttribute('aria-label',`Stage ${i+1}: ${stage[0]}`);b.onclick=()=>{playing=false;setPhase(i === 2 ? 2.25 : i);};document.querySelector('.stages').append(b);return b;});
 function setPhase(value){
  phase=Math.min(4.999,Math.max(0,value));const i=Math.floor(phase),[title,body,detail]=stages[i];
@@ -39,7 +46,7 @@ function setPhase(value){
  tileView?.setStage(i,phase-i);
  $('process-time').value=phase;
  $('process-value').textContent = i === 2
-  ? `3 / 5 · ${((phase - i) * OPTICAL_WINDOW_NS).toFixed(1)} ns` : `${i+1} / 5`;
+  ? `3 / 5 · ${((phase - i) * 4).toFixed(1)} ns` : `${i+1} / 5`;
  $('play-process').textContent=playing?'Pause sequence':'Play sequence';
  $('play-process').setAttribute('aria-pressed',String(playing));
  draw();
@@ -54,28 +61,43 @@ function arrow(x1,y1,x2,y2,color){line(x1,y1,x2,y2,color,2);const a=Math.atan2(y
 function wave(x1,y1,x2,y2,color){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy);if(l<.01)return;for(let i=0;i<=80;i++){const t=i/80,o=Math.sin(t*10*Math.PI)*4;const x=x1+dx*t-dy/l*o,y=y1+dy*t+dx/l*o;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
 function draw(){
  const d=Math.min(devicePixelRatio,1.25),width=canvas.clientWidth;if(!width)return;const scale=Math.min(1,width/360),w=width/scale,h=canvas.clientHeight/scale;ctx.setTransform(d*scale,0,0,d*scale,0,0);ctx.fillStyle='#edf0e9';ctx.fillRect(0,0,w,h);
- const stage=Math.floor(phase),t=phase-stage;
+ const stage=Math.floor(phase),t=phase-stage,compact=h<160;
  if(stage<3){
-  const l=w*.2,r=w*.75,low=h*.76,high=h*.27,relax=h*.39;
-  text('Energy ↑',12,30,'#5c6d5d',11);arrow(38,110,38,70,'#5f7652');
-  line(l,low,r,low,'#607751',3);text('Ground state',l,low+26);
-  line(l,high,r,high,'#607751',3);line(l,relax,r,relax,'#81936e',2);text('Excited states',l,high-17);
-  for(let i=1;i<3;i++)line(l,high+i*10,r,high+i*10,'#aab89b',1);
+  const l=w*.2,r=w*.75,low=h*(compact?.64:.76),high=h*.27,relax=h*.39;
+  text('Energy ↑',12,compact?12:30,'#5c6d5d',compact?9:11);arrow(38,compact?low:110,38,compact?high:70,'#5f7652');
+  line(l,low,r,low,'#607751',3);text('Ground state',compact?r+8:l,compact?low+3:low+26,'#344b3e',compact?10:12);
+  line(l,high,r,high,'#607751',3);line(l,relax,r,relax,'#81936e',2);text('Excited states',compact?r+8:l,compact?high+3:high-17,'#344b3e',compact?10:12);
+  for(let i=1;i<3;i++)line(l,high+i*(compact?4:10),r,high+i*(compact?4:10),'#aab89b',1);
   if(stage===0){const y=low-20;arrow(12,y,w*.42,y,'#995e28');dot(12+(w*.4)*t,y,5,'#ad702e');text('Muon transfers energy',l,h*.9,'#995e28',11);}
   if(stage===1){arrow(w*.43,low-8,w*.43,high+8,'#995e28');dot(w*.43,low-(low-high)*t,6,'#995e28');text('Excitation',l,h*.9,'#995e28',12);}
-  if(stage===2){wave(w*.32,high,w*.32,relax,'#8b6542');text('Heat / vibrations',w*.58,45,'#8b6542',11);arrow(w*.6,relax+5,w*.6,low-6,'#3577a7');wave(w*.6,relax+30,w*.6+Math.min(w*.26,100)*t,relax+30,'#3577a7');text('Fluorescence: a photon leaves',l,h*.9,'#3577a7',11);}
+  if(stage===2){wave(w*.32,high,w*.32,relax,'#8b6542');text('Heat / vibrations',w*.58,compact?12:45,'#8b6542',11);arrow(w*.6,relax+5,w*.6,low-6,'#3577a7');wave(w*.6,relax+(compact?8:30),w*.6+Math.min(w*.26,100)*t,relax+(compact?8:30),'#3577a7');text('Fluorescence: a photon leaves',l,h*.9,'#3577a7',11);}
  }else if(stage===3){
-  const size=Math.min(w*.72,h*.6),x=(w-size)/2,y=32;ctx.fillStyle='#dce6d5';ctx.strokeStyle='#8aa07c';ctx.lineWidth=2;
+  const size=compact?Math.min(w*.34,h-12):Math.min(w*.72,h*.6),x=compact?w*.3-size/2:(w-size)/2,y=compact?6:32;ctx.fillStyle='#dce6d5';ctx.strokeStyle='#8aa07c';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(x+size*.19,y);ctx.lineTo(x+size,y);ctx.lineTo(x+size,y+size);ctx.lineTo(x,y+size);ctx.lineTo(x,y+size*.19);ctx.closePath();ctx.fill();ctx.stroke();
   const points=groove.map(([a,b])=>[x+a/200*size,y+b/200*size]);
   ctx.strokeStyle='#4a7c48';ctx.lineWidth=3;ctx.beginPath();points.forEach(([px,py],i)=>i?ctx.lineTo(px,py):ctx.moveTo(px,py));ctx.stroke();
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;wave(x+size/2,y+size/2,x+size/2+Math.cos(a)*size*.25,y+size/2+Math.sin(a)*size*.25,'#3577a7');}
-  if (points.length) {
-    const midpoint = (points.length - 1) / 2;
-    dot(...points[Math.round(midpoint * (1 - t))], 5, '#44814b');
-    dot(...points[Math.round(midpoint * (1 + t))], 5, '#44814b');
+  const timeNs=4+t*28;
+  const toCanvas=p=>[x+(p[0]+10)/20*size,y+(10-p[2])/20*size];
+  for(const path of tileView?.photonPaths || []) {
+    if(timeNs>=path[0].timeNs && timeNs<=path.at(-1).timeNs)dot(...toCanvas(pointAtTime(path,timeNs)),3,'#176dce');
   }
-  ctx.fillStyle='#805d2c';ctx.fillRect(x+size*.06,y+size*.04,15,15);text('SiPM',x,y+size+24,'#805d2c');text('Source groove · top view',x,h-20,'#637458',11);
+  for(const c of tileView?.collections || []) {
+    if(timeNs>=c.timeNs && timeNs<c.emissionNs)dot(...toCanvas(c.position),3,'#ac772e');
+    if(c.trapped && timeNs>=c.emissionNs && timeNs<=c.arrivalNs) {
+      const point=pointOnFibre(tileView.fibrePoints,(c.along+c.sign*c.speed*(timeNs-c.emissionNs))/c.totalLength);
+      dot(...toCanvas(point),4,'#39892d');
+    }
+  }
+  ctx.fillStyle='#805d2c';ctx.fillRect(x+size*.06,y+size*.04,15,15);if(compact){text('SiPM',x-36,y+12,'#805d2c',10);text('Blue: tile light',w*.55,20,'#176dce',11);text('Amber: excited dye',w*.55,40,'#ac772e',11);text('Green: fibre light',w*.55,60,'#39892d',11);}else{text('SiPM',x,y+size+24,'#805d2c');text('Blue light → absorption → green light',x,h-20,'#637458',11);}
+ }else if(compact){
+  const size=Math.min(36,h*.44),x=42,y=18;
+  text('SiPM',x,12,'#556e48',10);
+  for(let i=0;i<5;i++)for(let j=0;j<5;j++){ctx.fillStyle=i===2&&j===2&&t>=.23?'#4d925d':'#bcccb1';ctx.fillRect(x+i*size/5,y+j*size/5,size/5-1,size/5-1);}
+  if(t<.23)dot(10+(x+size/2-10)*t/.23,y+size/2,3,'#44814b');
+  const left=w*.4,base=h*.7,pulseWidth=w*.52,progress=Math.max(0,(t-.23)/.77);
+  line(left,base,left+pulseWidth,base,'#789169');ctx.beginPath();ctx.strokeStyle='#a06a2b';ctx.lineWidth=2;
+  for(let i=0;i<=100;i++){const q=progress*i/100,px=left+q*pulseWidth,py=base-(Math.exp(-q*8)-Math.exp(-q*60))*h*.6;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();
+  text(t<.23?'Photon arriving':'Microcell fires',12,h-3,'#467642',10);text('Electrical pulse',left,h-3,'#5a6e4f',10);
  }else{
   const size=Math.min(w*.44,h*.36,230),x=(w-size)/2,y=Math.max(48,h*.1);
   text('Silicon photomultiplier (SiPM)',Math.max(12,x-24),30,'#556e48',12);
@@ -174,9 +196,10 @@ setupTileExtraction(view => {
  setPhase(phase);
 }, progress => {
  playing = false;
- // Give the photon burst twice as much scroll distance as each other stage.
- const position = progress * 6;
+ // Give both emission and fibre collection room to follow while scrolling.
+ const position = progress * 7;
  const phaseAtScroll = position < 2 ? position
-  : position < 4 ? 2 + (position - 2) / 2 : position - 1;
+  : position < 4 ? 2 + (position - 2) / 2
+  : position < 6 ? 3 + (position - 4) / 2 : position - 2;
  setPhase(phaseAtScroll);
 });

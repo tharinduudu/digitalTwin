@@ -148,3 +148,31 @@ Those inputs cannot be inferred from the appearance of the detector. A
 quantitative response study should use the surveyed environment, measured
 thresholds and efficiencies, and a validated transport tool such as Geant4.
 Do not adjust this source until its result happens to match a measured rate.
+
+### Fibre collection in the scroll lesson
+
+The extracted tile now uses one continuous optical timeline: 0–4 ns during the
+fluorescence stage and 4–32 ns during fibre collection, displayed in slow motion.
+Blue paths are tested against finite 1 mm diameter fibre segments sampled from
+the same curve as the rendered fibre. A selected interception terminates its
+blue path. Re-emission follows a sampled delay and isotropic direction relative
+to the local fibre axis. Meridional rays inside a reference TIR acceptance cone
+travel toward either end, at the reference light speed projected on the axis.
+The top-view diagram uses the same events as the extracted tile.
+
+This is a reduced teaching model, not a calibrated optical Monte Carlo. The
+reference core/cladding indices (1.59/1.49) and 7 ns mean re-emission delay do not
+identify the installed fibre. Selected interceptions are conditioned on an
+absorption; the actual absorption probability and fluorescence quantum yield
+are not inferred. Intercepted paths, especially trapped examples, are deliberately
+overrepresented in the visible sample. Their displayed fraction must not be used
+as collection efficiency. Bulk attenuation, spectral overlap, cladding refraction,
+wrapping, skew-ray capture, bend loss and SiPM coupling/PDE require material data
+and calibration. Green markers and short trails show guided transport along the
+centreline rather than resolving microscopic internal reflections. Marker sizes
+and trail lengths aid visibility and are not photon sizes or exposure measurements.
+
+The general absorption/re-emission mechanism and the distinction between
+absorption and emission spectra are documented in the [published fibre technical
+data](https://methacrylate.kuraray.com/en/products/psf/tech/); this reference does
+not establish the brand or formulation installed in this instrument.
