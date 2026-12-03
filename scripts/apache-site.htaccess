@@ -3,6 +3,7 @@
 # retain the immutable assets and embedded assembly chapters in every release.
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteBase /~cosmic/digital-twin/
 RewriteRule ^(?:releases/)?[a-f0-9]{12}/((?:index|network|detector|investigate|learn|scintillation|assembly|assembly-classic|probe)\.html)$ $1 [R=302,L]
 </IfModule>
 <IfModule mod_headers.c>
