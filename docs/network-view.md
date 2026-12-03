@@ -43,9 +43,9 @@ map links, keyed by detector ID. To update it:
    check the globe and the station panel locally.
 
 The page does not scrape the Streamlit application in each visitor's browser.
-There is no documented public JSON endpoint being used here. Until a reviewed
-data export is connected, it remains a dated snapshot. Reloading this page does
-not fetch new detector measurements. The current portal is always linked.
+Cosmic can publish a daily shared export using the portal’s summary helpers;
+other hosts retain the bundled dated fallback. Reloading never triggers detector
+or database queries from a visitor’s browser. The current portal is always linked.
 
 ## How the drawing works
 
@@ -72,3 +72,17 @@ Land geometry is Natural Earth 1:110m land, public domain:
 <https://www.naturalearthdata.com/about/terms-of-use/>.
 The bundled source is `geojson/ne_110m_land.geojson` from
 <https://github.com/nvkelso/natural-earth-vector>.
+
+## Daily export and institution view
+
+On cosmic, `scripts/export-network.py` can refresh a shared stable JSON once a
+day using the installed portal's metadata resolution and Network summary helpers.
+See the installation guide for the cron command. Failed runs retain the previous
+file. No visitor triggers database work. Bundled snapshots remain the fallback
+for local and GitHub previews.
+
+Institutions are grouped by explicit host names and a small reviewed alias table;
+nearby coordinates do not establish institutional membership. Counts describe
+portal listings, which may contain aliases of the same physical detector. All
+source records contribute to totals, including records without map coordinates.
+Such records are searchable but are not plotted at invented locations.

@@ -206,3 +206,46 @@ embedded assembly chapters remain available at their original versioned URLs.
 New builds also include `site-navigation.js`, which routes page links through the
 stable entry points on both GitHub Pages and cosmic. A scene already running in
 an open tab is preserved until the visitor navigates or refreshes.
+
+### Daily network refresh (cosmic)
+
+The network checks `data/network-snapshot.json` beneath the stable site root.
+Keep this file outside `releases/`: it changes daily, while CAD and JavaScript
+remain immutable. GitHub Pages and local previews fall back to the bundled,
+dated `assets/network-snapshot.json` when no shared export is installed.
+
+Install `scripts/export-network.py` outside the public directory. Run it using the
+portal's existing Python environment and its active portal, data-root and SQLite
+paths. It imports the portal's summary helpers, uses read-only queries and
+precomputed hourly data, and reads only detector metadata/configuration files.
+It never imports the Streamlit entry point or parses raw particle logs. The
+public export uses an explicit field allowlist and writes by atomic replacement.
+An unsuccessful run leaves the last successful export in place.
+
+Create the stable `data/` directory, then run and verify the command once before
+adding it to cosmic's existing crontab. Use actual inspected paths in place of
+these placeholders:
+
+```sh
+/portal/venv/bin/python /home/cosmic/maintenance/export-network.py \
+  --portal /portal/application --data-root /portal/Detectors \
+  --database /portal/glowcost.sqlite3 \
+  --output /home/cosmic/public_html/digital-twin/data/network-snapshot.json
+```
+
+Schedule the same command once daily, for example at 06:15 UTC with `CRON_TZ=UTC`.
+Use `timeout 180 nice -n 10` ahead of the command to limit runtime and CPU priority.
+The exporter also locks out overlapping runs. Preserve other cron entries.
+Set the shared data directory's `.htaccess` to:
+
+```apache
+<IfModule mod_headers.c>
+<FilesMatch "\.json$">
+Header set Cache-Control "public, max-age=300, must-revalidate"
+</FilesMatch>
+</IfModule>
+```
+
+The browser revalidates this small shared file on page entry; it never runs a
+portal query. The map displays the export time. Every future release continues
+to use the same daily file, so publishing a release cannot restore stale totals.

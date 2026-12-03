@@ -119,7 +119,7 @@ export class NetworkGlobe {
     const label = document.createElement('button');
     label.className = 'location-label';
     const place = group.stations[0];
-    label.textContent = `${place.id === 'Singapore_BrasBasah_1' ? 'Singapore' : place.city.split(',')[0]}${group.stations.length > 1 ? ` (${group.stations.length})` : ''}`;
+    label.textContent = place.members ? `${place.displayName} (${place.detectorCount})` : `${place.city.split(',')[0]}${group.stations.length > 1 ? ` (${group.stations.length})` : ''}`;
     label.title = group.stations.map(s => s.displayName).join('\n');
     label.addEventListener('click', () => this.chooseGroup(group));
     this.labels.append(label);
@@ -138,6 +138,7 @@ export class NetworkGlobe {
     group.marker = marker;
     group.ring = ring;
     group.label = label;
+    group.labelWidth = label.offsetWidth;
     this.markers.push(marker);
   }
 
@@ -228,13 +229,14 @@ export class NetworkGlobe {
           occupiedFlags.push({ x: flagX, y });
         }
       }
-      const crowded = occupied.some(p => Math.abs(p.x - x) < 112 && Math.abs(p.y - y) < 32);
+      const labelX = Math.max(group.labelWidth / 2 + 8, Math.min(this.width - group.labelWidth / 2 - 8, x));
+      const crowded = occupied.some(p => Math.abs(p.x - labelX) < (p.width + group.labelWidth) / 2 + 8 && Math.abs(p.y - y) < 44);
       const visible = front && !group.filtered && !crowded && x > 45 && x < this.width - 45 && y > 125 && y < this.height - 110;
       group.label.hidden = !visible;
       if (visible) {
-        group.label.style.left = `${x}px`;
+        group.label.style.left = `${labelX}px`;
         group.label.style.top = `${y}px`;
-        occupied.push({ x, y });
+        occupied.push({ x: labelX, y, width: group.labelWidth });
       }
     }
     this.container.dataset.camera = this.camera.position.toArray().map(v => v.toFixed(3)).join(',');

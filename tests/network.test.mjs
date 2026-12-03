@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { decodeSnapshot, filterStations, groupLocations, networkTotals, statusKey } from '../public/network-data.js';
+import { decodeSnapshot, filterStations, groupLocations, groupInstitutions, filterInstitutions, networkTotals, statusKey } from '../public/network-data.js';
 
 const snapshot = JSON.parse(await readFile(new URL('../public/assets/network-snapshot.json', import.meta.url), 'utf8'));
 const stations = decodeSnapshot(snapshot);
@@ -76,4 +76,37 @@ test('institution flags use explicit host names and leave ambiguous sites unclas
   assert.equal(type('Indore_India'), 'university');
   assert.equal(type('usa_Atlanta_West'), 'other');
   assert.equal(type('usa_APO_1'), 'other');
+});
+
+
+test('institutions collect detector listings without merging unrelated nearby hosts', () => {
+  const institutions = groupInstitutions(stations);
+  const gsu = institutions.find(s => s.displayName === 'Georgia State University');
+  assert.equal(gsu.detectorCount, 5);
+  assert.equal(gsu.recentCount, 1);
+  assert.equal(gsu.availableCount, 5);
+  assert.equal(gsu.institutionType, 'university');
+  assert.equal(institutions.flatMap(s => s.members).length, stations.length);
+  assert.equal(new Set(institutions.flatMap(s => s.members.map(m => m.id))).size, 36);
+  assert.equal(institutions.find(s => s.displayName === 'University of Colombo').detectorCount, 4);
+  const school = institutions.find(s => s.displayName === 'Frederick Douglass High School');
+  assert.equal(school.detectorCount, 2);
+  assert.equal(school.institutionType, 'school');
+  assert.ok(institutions.find(s => s.members.some(m => m.id === 'usa_Atlanta_West')) !== gsu);
+  assert.equal(groupLocations([gsu, school]).length, 2);
+  assert.equal(filterInstitutions(institutions, { query: 'GSU' }).length, 1);
+  assert.equal(filterInstitutions(institutions, { query: 'Georgia State', status: 'older' })[0].id, gsu.id);
+  assert.equal(filterInstitutions(institutions, { query: 'GSU', country: 'Japan' }).length, 0);
+  assert.equal(filterInstitutions(institutions, { query: 'GSU_Atlanta_Baseline' })[0].id, gsu.id);
+});
+
+
+test('unmapped records count without inventing a map position', () => {
+  const unknown = [...snapshot.rows[0]];
+  unknown[11] = null;
+  unknown[12] = null;
+  const decoded = decodeSnapshot({ ...snapshot, rows: [unknown] });
+  assert.equal(networkTotals(decoded).records, 1);
+  assert.equal(groupLocations(decoded).length, 0);
+  assert.equal(groupInstitutions(decoded)[0].detectorCount, 1);
 });

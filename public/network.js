@@ -1,4 +1,5 @@
-import { decodeSnapshot, filterStations, groupLocations, networkTotals, STATUS } from './network-data.js';
+import { decodeSnapshot, filterInstitutions, groupInstitutions, networkTotals, STATUS } from './network-data.js';
+import { loadNetworkSnapshot } from './network-source.js';
 import { NetworkGlobe } from './network-globe.js';
 
 const $ = id => document.getElementById(id);
@@ -6,13 +7,13 @@ const integer = new Intl.NumberFormat('en-US');
 let stations = [];
 let globe;
 let selectedId;
-let locations;
+
 
 function selectStation(id, focus = true) {
-  const station = stations.find(s => s.id === id);
+  const station = stations.find(s => s.id === id || s.members.some(member => member.id === id));
   if (!station) return;
+  id = station.id;
   selectedId = id;
-  const location = locations.find(g => g.stations.some(s => s.id === id));
   const status = STATUS[station.status];
   $('station-name').textContent = station.displayName;
   $('station-place').textContent = `${station.id === 'Singapore_BrasBasah_1' ? 'Bras Basah' : station.city} / ${station.country}`;
@@ -21,15 +22,10 @@ function selectStation(id, focus = true) {
   $('station-status').style.color = status.color;
   $('station-latest').textContent = station.latest || 'Not available';
   const facts = [
-    ['Detector ID', station.id],
-    ['Institution', station.institution || 'Not listed'],
-    ['Institution type', station.institutionType === 'other' ? 'Not classified in this view' : station.institutionType === 'school' ? 'School' : 'University'],
-    ['Observations', integer.format(station.observations)],
-    ['First record', station.first || 'Not available'],
-    ['Portal status', station.running],
-    ['Stability', station.stability],
-    ['Data', station.availability],
-    ['Location', `${station.latitude.toFixed(4)}, ${station.longitude.toFixed(4)}`],
+    ['Detectors listed', integer.format(station.detectorCount)],
+    ['With recent data', integer.format(station.recentCount)],
+    ['With data available', integer.format(station.availableCount)],
+    ['Institution type', station.institutionType === 'school' ? 'School' : station.institutionType === 'university' ? 'University' : 'Research site'],
   ];
   $('station-facts').replaceChildren(...facts.map(([key, value]) => {
     const row = document.createElement('div');
@@ -40,18 +36,8 @@ function selectStation(id, focus = true) {
     row.append(dt, dd);
     return row;
   }));
-  $('nearby-records').hidden = location.stations.length < 2;
-  $('nearby-list').replaceChildren(...location.stations.map(s => {
-    const button = document.createElement('button');
-    button.textContent = s.displayName;
-    button.setAttribute('aria-pressed', String(s.id === id));
-    button.addEventListener('click', () => selectStation(s.id));
-    return button;
-  }));
-  $('metadata-note').textContent = station.notes.join(' ');
-  $('metadata-note').hidden = !station.notes.length;
   $('station-portal').href = station.portalUrl;
-  $('station-portal').title = `Find ${station.name} in the portal's Network summary`;
+  $('station-portal').title = `Explore ${station.displayName} in the data portal`;
   for (const button of $('station-list').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', String(button.dataset.id === id));
   }
@@ -63,7 +49,7 @@ function selectStation(id, focus = true) {
 }
 
 function updateList() {
-  const visible = filterStations(stations, {
+  const visible = filterInstitutions(stations, {
     query: $('station-search').value,
     country: $('country-filter').value,
     status: $('status-filter').value,
@@ -82,7 +68,7 @@ function updateList() {
     const name = document.createElement('strong');
     const place = document.createElement('small');
     name.textContent = station.displayName;
-    place.textContent = `${station.id === 'Singapore_BrasBasah_1' ? 'Bras Basah' : station.city} / ${station.country}`;
+    place.textContent = `${station.detectorCount} ${station.detectorCount === 1 ? 'detector' : 'detectors'} listed · ${station.city} / ${station.country}`;
     label.append(name, place);
     button.append(dot, label);
     button.addEventListener('click', () => selectStation(station.id));
@@ -98,10 +84,11 @@ async function loadJson(path) {
 }
 
 async function start() {
-  const snapshot = await loadJson('./assets/network-snapshot.json');
-  stations = decodeSnapshot(snapshot);
-  locations = groupLocations(stations);
-  const totals = networkTotals(stations);
+  const snapshot = await loadNetworkSnapshot(document.baseURI);
+  const records = decodeSnapshot(snapshot);
+  stations = groupInstitutions(records);
+  const totals = networkTotals(records);
+  totals.records = stations.length;
   for (const key of ['records', 'countries', 'recent', 'available']) $('total-' + key).textContent = totals[key];
   const captured = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(snapshot.capturedAt));
   $('snapshot-label').textContent = `Station information from ${captured} UTC`;
@@ -155,6 +142,6 @@ $('full-screen').addEventListener('click', async () => {
 window.addEventListener('DOMContentLoaded', () => window.lucide?.createIcons());
 start().catch(error => {
   console.error(error);
-  $('station-name').textContent = 'Station data unavailable';
+  $('station-name').textContent = 'Institution data unavailable';
   $('globe-error').hidden = false;
 });

@@ -184,3 +184,6 @@ body[data-page=probe] #board-loading {inset:auto;left:50%;bottom:16px;transform:
 .contact-card>p:not(.eyebrow) {font-size:1rem;color:#596b5e;max-width:380px;}
 .contact-card a {display:inline-block;color:#2f644c;font-size:1rem;overflow-wrap:anywhere;text-underline-offset:4px;padding:12px 0;}
 @media(max-width:700px){.contact-layout{margin:32px auto 48px;padding:0 20px;}.contact-cards{grid-template-columns:minmax(0,1fr);gap:16px;}.contact-card{padding:24px;}}
+
+/* Institution names stay within the globe, including narrow screens. */
+body[data-page="network"] .location-label{max-width:240px;overflow:hidden;text-overflow:ellipsis}
