@@ -464,3 +464,8 @@ node --import ./scripts/register-three.mjs scripts/prepare-board-models.mjs
 
 Detector and Experiment also instance identical fixed frame details. Moving parts and the
 Assembly and Inside a tile experiences remain independent.
+
+On the cosmic Apache host, the release's `.htaccess` also compresses JavaScript,
+CSS and JSON and caches versioned assets across page navigation. GitHub Pages
+manages its own HTTP compression and caching; no server configuration is needed
+there. Preserve the release's hidden `.htaccess` file when deploying to cosmic.

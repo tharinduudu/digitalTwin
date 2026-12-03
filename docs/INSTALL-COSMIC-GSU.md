@@ -180,3 +180,14 @@ paths; putting it under `/digital-twin/` would require correct prefix handling
 and an unbuffered SSE route. This guide does not configure or deploy that
 service. Use the static simulation for the public installation unless the
 institution explicitly approves and engineers a measured-feed deployment.
+
+## Versioned asset compression and caching
+
+Each release includes an Apache `.htaccess` that enables gzip for JavaScript,
+CSS and JSON and marks versioned assets as immutable for browser caching. These
+directives were tested within the cosmic.gsu.edu Digital Twin directory.
+They do not change Apache's global configuration or require a restart. Other
+hosts may ignore this file. Keep it inside the revision directory; the stable
+root entry pages must continue to fetch the current release rather than receive
+an immutable asset policy. When copying with a file manager, include hidden
+files inside the release directory.
