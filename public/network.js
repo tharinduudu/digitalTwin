@@ -104,8 +104,7 @@ async function start() {
   const totals = networkTotals(stations);
   for (const key of ['records', 'countries', 'recent', 'available']) $('total-' + key).textContent = totals[key];
   const captured = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(snapshot.capturedAt));
-  $('snapshot-label').textContent = `Portal snapshot / ${captured} UTC`;
-  $('feed-note').textContent = 'Portal snapshot / not live telemetry';
+  $('snapshot-label').textContent = `Station information from ${captured} UTC`;
   for (const country of [...new Set(stations.map(s => s.country))].sort()) {
     const option = document.createElement('option');
     option.value = country;
@@ -157,6 +156,5 @@ window.addEventListener('DOMContentLoaded', () => window.lucide?.createIcons());
 start().catch(error => {
   console.error(error);
   $('station-name').textContent = 'Station data unavailable';
-  $('feed-note').textContent = 'Could not load the saved portal snapshot. Open the portal for current records.';
   $('globe-error').hidden = false;
 });

@@ -59,7 +59,8 @@ test('the network stays static-host compatible and identifies its snapshot', asy
   const html = await readFile(new URL('../public/network.html', import.meta.url), 'utf8');
   const build = await readFile(new URL('../scripts/build-pages.mjs', import.meta.url), 'utf8');
   assert.match(build, /'network.html'/);
-  assert.match(html, /not live telemetry/);
+  assert.match(html, /id="snapshot-label"/);
+  assert.doesNotMatch(html, /not live telemetry|Snapshot JSON/);
   assert.match(html, /not a verified model of this station/);
   assert.equal(stations.filter(s => s.portalUrl !== snapshot.sourceUrl).length, 32);
   for (const s of stations) assert.equal(new URL(s.portalUrl).hostname, 'cosmic.gsu.edu');
