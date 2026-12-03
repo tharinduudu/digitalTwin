@@ -442,3 +442,12 @@ guides. It keeps the site's navigation and light palette, with a minimizable
 left step panel and the newer grey readout enclosure. The original continuous
 timeline remains linked as an alternative. See `docs/ASSETS.md` for provenance
 and `scripts/adapt-assembly-guide.py` to regenerate the adapted workbenches.
+
+### CAD loading
+
+The static build generates lossless `.glb.gz` copies for the large CAD assets.
+Modern browsers download and decompress these directly, without special Apache
+configuration. Original GLBs remain available as a compatibility fallback.
+The detector starts mechanical and electronics loads concurrently, then reveals
+the complete model. Run `node scripts/compress-cad.mjs` after changing a source
+GLB if you are previewing `public/` directly instead of running the static build.

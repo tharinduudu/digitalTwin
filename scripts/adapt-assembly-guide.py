@@ -19,7 +19,8 @@ window.addEventListener('message',event=>{if(event.source!==parent||event.origin
 });
 '''
 prefetch='''
-const newBoxBytes=await (await fetch('../assets/readout-box-v2.glb')).arrayBuffer();
+const {fetchCadBytes}=await import('../cad-bytes.js');
+const newBoxBytes=await fetchCadBytes(new URL('../assets/readout-box-v2.glb',location.href));
 const header=new DataView(newBoxBytes),jsonLength=header.getUint32(12,true);
 const newBoxJSON=JSON.parse(new TextDecoder().decode(new Uint8Array(newBoxBytes,20,jsonLength)));
 const newBoxOffset=28+jsonLength;

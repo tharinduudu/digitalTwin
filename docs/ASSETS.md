@@ -325,3 +325,15 @@ corresponding browser-rendered scenes. They use the same existing CAD, map and
 reference materials as the interactive views. They contain no live measurements
 and no new detector geometry. CSS retains the preview while assets load and
 crossfades to a complete rendered frame. Total transfer size is about 125 KB.
+
+### Lossless CAD transport
+
+The `.glb.gz` files are deterministic gzip copies of the original GLBs, generated
+by `scripts/compress-cad.mjs` and refreshed by the static build. Geometry,
+materials, named components, ports and mounting coordinates are unchanged;
+regression checks compare every decompressed byte against the source file.
+The two board models shrink from 51.45 MB to 3.86 MB in transfer size. Including
+the enclosure and small GLB parts, this group shrinks from 55.78 MB to 5.50 MB.
+`cad-bytes.js` handles both raw gzip and servers that decompress the HTTP response,
+with the original GLB as a fallback for unsupported browsers or missing copies.
+This improves network transfer, not the models’ decoded memory requirements.

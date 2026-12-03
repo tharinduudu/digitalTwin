@@ -8,7 +8,7 @@ import { railPose, railProgress, nutLoadingProgress, bracketInsertionProgress, o
   fasteningProgress, screwPose, assemblyTime, assemblyPosition, ASSEMBLY_FINISH, ASSEMBLY_SPEED, hingedCoverAngle,
   layerFasteningView, nutNeedsReminder, nutReminderPulse, ASSEMBLY_FOLLOW_DEFAULT, assemblyCameraStage, frameBuildPose } from './assembly-motion.js';
 import { TILE_HEIGHTS, FLOOR_Y } from './detector-geometry.js';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { loadCad } from './cad-loader.js';
 import { createNutGeometry, NUT_ROLES } from './tslot-nut-geometry.js';
 import { tapeSiPMHolder } from './assembly-tape.js';
 import { createCarriedCoax } from './assembly-cables.js';
@@ -57,7 +57,7 @@ class AssemblyScene extends TelescopeScene {
     const p = this.mechanicalParts;
     const register = (objects, id) => objects.forEach(object => this.registerPart(object, stepNumber(id)));
     this.prepareRailUnits(p);
-    const nutCad = await new GLTFLoader().loadAsync('./assets/tslot-nut.glb');
+    const nutCad = await loadCad('./assets/tslot-nut.glb');
     const nutGeometry = createNutGeometry(nutCad.scene);
     for (const nut of [...this.postNuts, ...this.railUnits.flatMap(unit => unit.railNuts)]) {
       nut.object.geometry = nutGeometry;

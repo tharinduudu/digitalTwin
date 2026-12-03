@@ -102,11 +102,10 @@ export class TelescopeScene {
     this.buildRoomField();
     this.buildAcceptance();
     this.model.add(createRulers());
-    this.ready = installMechanicalParts(this).catch(error => {
+    this.ready = Promise.all([installMechanicalParts(this).catch(error => {
       this.loadError = error;
       console.error('Mechanical CAD', error);
-    })
-      .then(() => this.hardware.load())
+    }), this.hardware.load()])
       .then(() => {
         this.alignReadoutPorts();
         if (this.loadError) return;

@@ -1,7 +1,7 @@
 import { installReadoutEnclosure } from './readout-enclosure.js';
 import * as THREE from 'three';
 import { STLLoader } from './vendor/loaders/STLLoader.js';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { loadCad } from './cad-loader.js';
 import { FibreLight, fibreCurve } from './fibre.js';
 import { createSiPMMount } from './sipm-mount.js';
 import { TILE_HEIGHTS, ACRYLIC_ANGLE, ACRYLIC_MOUNTS, ACRYLIC_OFFSET, RUBBER_FOOT, ENGRAVING_OPACITY, LINER_SIZE } from './detector-geometry.js';
@@ -37,8 +37,8 @@ export async function installMechanicalParts(view) {
     ...['extrusion-post', 'extrusion-rail', 'tile', 'holder'].map(name => loader.loadAsync(`./assets/${name}.stl`)),
     fetch('./assets/acrylic.json').then(r => r.json()),
     fetch('./assets/fibre-path.json').then(r => r.json()),
-    new GLTFLoader().loadAsync('./assets/sipm.glb'),
-    new GLTFLoader().loadAsync('./assets/readout-box-v2.glb'),
+    loadCad('./assets/sipm.glb'),
+    loadCad('./assets/readout-box-v2.glb'),
   ]);
   const mesh = (geometry, material, position) => {
     const object = new THREE.Mesh(geometry, material);

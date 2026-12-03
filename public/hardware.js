@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
+import { loadCad } from './cad-loader.js';
 import { mergeGeometries } from './vendor/utils/BufferGeometryUtils.js';
 import { headerShift, PI_HOLES, caseMounts, mountingShift } from './readout-placement.js';
 import { seatConverter, boardSurfaceRole, boardSurfaceMaterial, boardMaterialKey } from './hardware-adjustments.js';
@@ -9,7 +9,7 @@ const boardAxes = new THREE.Matrix4().makeBasis(
   new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0));
 
 export async function loadBoard(url, position, indicatorNames = [], headerName) {
-  const { scene, parser } = await new GLTFLoader().loadAsync(url);
+  const { scene, parser } = await loadCad(url);
   scene.updateMatrixWorld(true);
   const converter = headerName === 'J2' ? seatConverter(scene) : null;
   const indicators = indicatorNames.map(name => {
