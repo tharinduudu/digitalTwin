@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { decodeSnapshot, filterStations, groupLocations, groupInstitutions, filterInstitutions, networkTotals, statusKey } from '../public/network-data.js';
 
-const snapshot = JSON.parse(await readFile(new URL('../public/assets/network-snapshot.json', import.meta.url), 'utf8'));
+const snapshot = JSON.parse(await readFile(new URL('./fixtures/network-snapshot-2026-11-05.json', import.meta.url), 'utf8'));
 const stations = decodeSnapshot(snapshot);
 
 test('the saved network summary retains all 36 public detector IDs', () => {
@@ -109,4 +109,12 @@ test('unmapped records count without inventing a map position', () => {
   assert.equal(networkTotals(decoded).records, 1);
   assert.equal(groupLocations(decoded).length, 0);
   assert.equal(groupInstitutions(decoded)[0].detectorCount, 1);
+});
+
+
+test('the bundled daily-export fallback satisfies the browser schema', async () => {
+  const current = JSON.parse(await readFile(new URL('../public/assets/network-snapshot.json', import.meta.url), 'utf8'));
+  const records = decodeSnapshot(current);
+  assert.ok(records.length > 0);
+  assert.equal(groupInstitutions(records).reduce((sum, s) => sum + s.detectorCount, 0), records.length);
 });

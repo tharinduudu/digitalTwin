@@ -233,7 +233,8 @@ these placeholders:
   --output /home/cosmic/public_html/digital-twin/data/network-snapshot.json
 ```
 
-Schedule the same command once daily, for example at 06:15 UTC with `CRON_TZ=UTC`.
+Schedule the same command once daily. The current cosmic installation runs at
+03:15 in the server’s local time, using the portal’s `.venv311` environment.
 Use `timeout 180 nice -n 10` ahead of the command to limit runtime and CPU priority.
 The exporter also locks out overlapping runs. Preserve other cron entries.
 Set the shared data directory's `.htaccess` to:

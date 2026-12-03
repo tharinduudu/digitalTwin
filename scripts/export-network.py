@@ -72,7 +72,7 @@ def atomic_write(path, payload):
             os.unlink(name)
 
 
-def portal_records(portal, data_root, database):
+def portal_records(portal, data_root, database, metadata=None):
     # Import helpers only, never the Streamlit app (which would start its UI).
     sys.path.insert(0, str(Path(portal).resolve()))
     import pandas as pd
@@ -89,7 +89,10 @@ def portal_records(portal, data_root, database):
     tree = discover_tree(data_root)
     if not tree:
         raise RuntimeError('No configured detector folders; preserving previous export')
-    meta = load_detector_info_csv(str(data_root / 'detector_info.csv'), tree_signature(tree))
+    metadata = Path(metadata) if metadata else Path(portal) / 'detector_info.csv'
+    if not metadata.is_file():
+        raise RuntimeError('Portal metadata file missing; preserving previous export')
+    meta = load_detector_info_csv(str(metadata), tree_signature(tree))
     meta = add_local_data_status(meta, tree)
     missing = local_rows_missing_from_metadata(meta, tree)
     if not missing.empty:
@@ -111,12 +114,13 @@ def main():
     parser.add_argument('--portal', required=True)
     parser.add_argument('--data-root', required=True)
     parser.add_argument('--database', required=True)
+    parser.add_argument('--metadata', help='Active detector_info.csv (defaults to the portal directory)')
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     # Avoid overlapping manual/cron runs; hold the lock through the atomic publish.
     with open(args.output + '.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        payload = build_payload(portal_records(args.portal, args.data_root, args.database))
+        payload = build_payload(portal_records(args.portal, args.data_root, args.database, args.metadata))
         atomic_write(args.output, payload)
         print('{}: exported {} detector listings'.format(payload['capturedAt'], len(payload['rows'])))
 
