@@ -171,6 +171,10 @@ export class ProbeBoard {
     if (!width || !height) return;
     this.renderer.setSize(width, height);
     this.camera.aspect = width / height;
+    // Keep the complete board in view on narrow portrait screens without
+    // resetting the user's pan or zoom when the viewport changes.
+    this.camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(
+      Math.tan(THREE.MathUtils.degToRad(35 / 2)) * Math.max(1, 1 / this.camera.aspect)));
     this.camera.updateProjectionMatrix();
     this.render();
   }

@@ -85,11 +85,13 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
         frame = undefined;
         const bounds = section.getBoundingClientRect();
         const hostBounds = host.getBoundingClientRect();
-        if (hostBounds.bottom <= 0 || hostBounds.top >= innerHeight) return;
+        const visible = hostBounds.bottom > 0 && hostBounds.top < innerHeight;
         const travel = Math.max(1, bounds.height - panel.offsetHeight);
-        const scrollProgress = clamp(-bounds.top / travel);
+        const headerHeight = document.querySelector('.site-header')?.offsetHeight || 0;
+        panel.style.top = `${Math.min(headerHeight + 8, innerHeight - panel.offsetHeight - 8)}px`;
+        const scrollProgress = clamp((headerHeight + 8 - bounds.top) / travel);
         const cue = document.querySelector('#tile-scroll-cue');
-        if (cue) cue.innerHTML = reduced.matches ? 'Use the stage controls' : scrollProgress >= .995 ? 'Continue below <span aria-hidden="true">↓</span>' : '<span aria-hidden="true">↓</span> Keep scrolling';
+        if (cue) cue.innerHTML = reduced.matches ? 'Choose a stage below' : scrollProgress >= .995 ? 'Continue below <span aria-hidden="true">↓</span>' : '<span aria-hidden="true">↓</span> Keep scrolling';
         const extractionEnd = .32;
         const progress = reduced.matches ? 1 : clamp(scrollProgress / extractionEnd);
         const width = host.clientWidth;
@@ -105,6 +107,7 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
             onPhysicsScroll(physicsProgress);
           }
         }
+        if (!visible) return;
         if (effects.visible) optical.renderEffects();
         view.renderer.render(view.scene, view.camera);
       });
@@ -130,7 +133,7 @@ export function setupTileExtraction(onReady, onPhysicsScroll) {
       light.core.visible = open;
       light.glow.visible = false;
       effects.visible = ready;
-      view.controls.enabled = ready;
+      view.controls.enabled = false;
       panel.dataset.interacting = String(ready);
 
       const narrowFit = Math.max(1, .98 * host.clientHeight / Math.max(1, host.clientWidth));

@@ -107,7 +107,13 @@ export class TelescopeScene {
       console.error('Mechanical CAD', error);
     })
       .then(() => this.hardware.load())
-      .then(() => { this.alignReadoutPorts(); });
+      .then(() => {
+        this.alignReadoutPorts();
+        if (this.loadError) return;
+        // Reveal only after the fully loaded scene has been drawn once.
+        this.renderer.render(this.scene, this.camera);
+        requestAnimationFrame(() => { container.dataset.ready = 'true'; });
+      });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: '#080a09', roughness: 1 }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = FLOOR_Y;

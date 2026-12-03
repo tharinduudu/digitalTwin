@@ -105,9 +105,6 @@ async function start() {
   for (const key of ['records', 'countries', 'recent', 'available']) $('total-' + key).textContent = totals[key];
   const captured = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(new Date(snapshot.capturedAt));
   $('snapshot-label').textContent = `Portal snapshot / ${captured} UTC`;
-  $('source-description').textContent = `Saved from the public ${snapshot.sourceView} on ${captured} UTC. These are portal records, not a confirmed count of unique physical detectors. Open the current portal to check for changes.`;
-  $('running-definition').textContent = snapshot.runningDefinition;
-  $('timestamp-note').textContent = snapshot.timestampNote;
   $('feed-note').textContent = 'Portal snapshot / not live telemetry';
   for (const country of [...new Set(stations.map(s => s.country))].sort()) {
     const option = document.createElement('option');
@@ -156,8 +153,6 @@ $('full-screen').addEventListener('click', async () => {
   try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
   catch { $('full-screen').title = 'Full screen is unavailable in this browser'; }
 });
-$('about').addEventListener('click', () => $('source-dialog').showModal());
-document.querySelector('.close-dialog').addEventListener('click', () => $('source-dialog').close());
 window.addEventListener('DOMContentLoaded', () => window.lucide?.createIcons());
 start().catch(error => {
   console.error(error);

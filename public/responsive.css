@@ -1,0 +1,175 @@
+/* Shared responsive shell. Loaded last so page-specific legacy headers cannot
+   shrink or hide primary navigation at individual breakpoints. */
+:root { --header-height: 96px; font-size: 16px; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--header-height) + 20px); }
+body[data-page] { min-width: 0; font-size: 1rem; line-height: 1.55; overflow-x: clip; }
+body[data-page] > .site-header {
+  position: sticky; top: 0; z-index: 100;
+  display: grid; grid-template-columns: minmax(210px,1fr) auto 44px;
+  align-items: center; gap: 12px; width: 100%; max-width: none;
+  height: var(--header-height); min-height: var(--header-height); flex: 0 0 var(--header-height);
+  padding: 10px max(20px,calc((100vw - 1440px)/2)); margin: 0;
+  background: #f6f7f3f7; border-bottom: 1px solid #d6ddd2; backdrop-filter: blur(14px);
+}
+.site-header .site-identity { display: grid; grid-template-columns: 78px auto; grid-template-rows: auto auto; align-items: center; gap: 0 14px; min-width: 0; }
+.site-header .site-brand { grid-row: 1 / 3; }
+.site-header .site-brand img { width: 78px; height: 52px; }
+.site-header .site-experience { grid-column: 2; grid-row: 1; align-self: end; font-size: 1.125rem; font-weight: 650; white-space: nowrap; line-height: 1.3; }
+.site-header .site-origin { grid-column: 2; grid-row: 2; align-self: start; font-size: .75rem; white-space: nowrap; }
+.site-header .site-navigation { display: flex; flex-wrap: nowrap; margin: 0; gap: 6px; order: initial; min-width: 0; }
+.site-header .site-navigation a { display: flex; justify-content: center; min-height: 44px; padding: 10px 16px; font-size: .9375rem; line-height: 1.3; }
+.site-header > .icon-button { margin: 0; width: 44px; height: 44px; }
+.site-header .site-utilities { position: static; grid-column: 3; grid-row: 1; font-size: .75rem; gap: 8px; }
+.site-header .site-utilities time { display: none; }
+.site-header .site-utilities .feed-status { display: none; }
+.site-header .site-utilities .icon-button { width: 36px; height: 36px; }
+body[data-page] button, body[data-page] select, body[data-page] input { font-size: .9375rem; }
+body[data-page] :is(button,select,input[type=number],input[type=search]) { min-height: 44px; }
+body[data-page] :is(p,li) { line-height: 1.65; }
+body[data-page] :is(.eyebrow,.note,.muted,.quiet,.reference-note,.model-badge,.simulation-pill) { font-size: .8125rem; }
+body[data-page] :is(.page-intro p,.method p,.stage-copy p) { font-size: 1.0625rem; }
+body[data-page] :is(.field>label,.field output,.control-heading p,.visual-bottom,.scene-toolbar,.presets button,.notice,.calculation-options) { font-size: .9375rem; }
+body[data-page] :is(.page-intro,.workspace,.wide,.method,.layer-next) { max-width: 1320px; }
+body[data-page] main, body[data-page] section, body[data-page] aside { min-width: 0; }
+body[data-page] footer { height: auto; min-height: 56px; padding: 16px 24px; flex-wrap: wrap; font-size: .8125rem; }
+/* Network stays legible before it changes from columns to a vertical layout. */
+.network-title h1 { font-size: clamp(2rem,3vw,3rem); margin: 4px 0; }
+.network-summary { padding: 24px; }
+.metric span { font-size: .875rem; }
+.network-workspace { height: max(740px,calc(100svh - 250px)); grid-template-columns: 290px minmax(0,1fr) 320px; }
+.station-row strong { font-size: .9375rem; }
+.station-row small,.search input,.filters select { font-size: .875rem; }
+.station-detail h2 { font-size: 1.5rem; }
+.station-detail :is(dl,.station-place,.primary-link,.secondary-link,.metadata-note) { font-size: .875rem; }
+.station-detail dl>div { grid-template-columns: 100px minmax(0,1fr); }
+.station-detail :is(h3,time) { font-size: 1rem; }
+.institution-options :is(legend,label) { font-size: .875rem; }
+.institution-options p,.snapshot-tag,.map-legend span { font-size: .8125rem; }
+.world-heading h2 { font-size: 1.375rem; }
+.world-heading>span:last-child { font-size: .875rem; }
+body[data-page=detector] > main { margin: 24px auto; width: calc(100% - 48px); grid-template-columns: minmax(0,1fr) 370px; }
+.readout :is(.count-label,.pair-picker button,.count-bottom>span,.far-row>div,.source-note p) { font-size: .9375rem; }
+.readout :is(.channel-code,.readout-heading time,.section-label h3,.section-label>span,.minute-progress>div,.source-note p span,.far-row>span) { font-size: .8125rem; }
+body[data-page=detector] .physics-strip p { font-size: .875rem; }
+body[data-page=detector] .physics-strip div>span { font-size: .8125rem; }
+.track-key,.geometry,.geometry-caption,.hardware-caption { font-size: .875rem; }
+body[data-page=probe] :is(.segmented button,.time-trigger label,.quick-points button,.channel-control>label,.measurement,.node-detail,.warning,.probe-picker,.hover-readout) { font-size: .875rem; }
+body[data-page=assembly-guide] { overflow: auto; height: auto; min-height: 100svh; }
+.build-guide { flex: none; height: max(640px,calc(100svh - var(--header-height))); }
+.build-panel :is(.build-current p,#build-parts,#build-steps button,.build-chapters button,.build-links) { font-size: .875rem; }
+/* A real CAD poster remains visible until the first complete 3D frame. */
+:is(#scene,#experiment-scene,#extraction-scene,#guided-scene,#hero-scene,#probe-board,#network-globe) { position: relative; background: #edf0e9 url('./assets/detector-hero.png') center / contain no-repeat; }
+#scene,#network-globe,#probe-board { position: absolute; }
+#network-globe { background-image: url('./assets/network-preview.webp'); background-size: cover; }
+#probe-board { background-image: url('./assets/board-preview.webp'); }
+#scene { background-image: url('./assets/detector-preview.webp'); background-size: cover; }
+#experiment-scene { background-image: url('./assets/experiment-preview.webp'); background-size: cover; }
+#extraction-scene { background-image: url('./assets/tile-preview.webp'); background-size: cover; }
+:is(#scene,#experiment-scene,#extraction-scene,#guided-scene,#hero-scene,#probe-board,#network-globe)>canvas { opacity: 0; transition: opacity .35s ease; }
+:is(#scene,#experiment-scene,#extraction-scene,#guided-scene,#hero-scene,#probe-board,#network-globe)[data-ready=true]>canvas { opacity: 1; }
+/* One continuous learning story, with the advanced tools at its end. */
+.learn-intro { max-width: 1000px!important; padding: 42px 24px 12px; margin: 0 auto 20px; }
+.learn-intro h1 { font-size: clamp(2.6rem,5.2vw,4.75rem); max-width: 900px; }
+.learn-intro p { max-width: 770px; }
+.learn-facts { display: flex; flex-wrap: wrap; gap: 20px 48px; margin: 32px 0; }
+.learn-facts strong { display: block; font-size: 1.375rem; }
+.learn-facts span { color: #596b5e; font-size: .875rem; }
+.scroll-invitation { display: flex; align-items: center; gap: 24px; color: #315c48; }
+.scroll-invitation span { font-size: 2rem; }
+#tile-extraction { min-height: 440svh; max-width: 1320px; margin: 0 auto 48px; }
+#tile-explorer { top: calc(var(--header-height) + 8px); height: auto; min-height: calc(100svh - var(--header-height) - 16px); grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); grid-template-rows: minmax(230px,1fr) auto auto; }
+#tile-explorer .process-controls,#extraction-views { display: none; }
+#tile-explorer .visual { display: flex; flex-direction: column; min-height: 0; }
+#extraction-scene,#tile-explorer .tile-physics #optical-canvas { height: clamp(220px,38svh,430px); min-height: 0; flex: 1 1 auto; }
+#extraction-caption,#tile-explorer .optical-title { font-size: .8125rem; min-height: 52px; padding: 16px 20px; letter-spacing: 0; }
+.scroll-stage-rail { grid-column: 1 / -1; display: flex; gap: 8px 20px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid #d6ddd2; font-size: .8125rem; color: #596b5e; }
+.scroll-stage-rail span[aria-current=step] { color: #244f3b; font-weight: 700; }
+#tile-explorer .stage-copy { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 0 28px; min-height: 0; padding: 20px 24px; align-content: center; }
+#tile-explorer #stage-label { grid-column: 1; grid-row: 1; }
+#tile-explorer #stage-title { grid-column: 1; grid-row: 2; font-size: 1.65rem; margin: 6px 0; }
+#tile-explorer #stage-body { grid-column: 1; grid-row: 3; font-size: 1rem; margin: 8px 0; }
+#tile-explorer #stage-detail { grid-column: 2; grid-row: 2 / 4; font-size: .875rem; padding: 14px; margin: 8px 0; }
+#tile-explorer .tile-scroll-cue { grid-column: 2; grid-row: 1; justify-self: end; font-size: .8125rem; }
+.learning-bridge { max-width: 1200px; margin: 64px auto; padding: 40px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; border: 1px solid #d6ddd2; border-radius: 18px; background: white; }
+.learning-bridge h2 { font-size: clamp(1.8rem,3vw,2.75rem); line-height: 1.15; letter-spacing: -.035em; margin: 14px 0; }
+.learning-bridge p { font-size: 1.0625rem; color: #596b5e; }
+.learning-bridge img { width: 100%; max-height: 370px; object-fit: contain; }
+.branch-link { display: inline-flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 13px 20px; border-radius: 10px; background: #2f644c; color: white; text-decoration: none; margin-top: 12px; }
+.branch-link span { font-size: .8125rem; opacity: .85; }
+.signal-story { display: grid; gap: 12px; }
+.signal-story span { padding: 18px 24px; border: 1px solid #d6ddd2; border-radius: 10px; background: #f1f5ec; font-size: 1.0625rem; }
+@media(max-width:1150px) { .network-workspace { grid-template-columns: 260px minmax(0,1fr); height: auto; grid-template-rows: 560px auto; } .station-browser { grid-column: 1; grid-row: 1 / 3; } .station-detail { grid-column: 2; grid-row: 2; } .world-view { grid-column: 2; grid-row: 1; } }
+@media(max-width:900px) {
+ :root { --header-height: 132px; }
+ body[data-page] > .site-header { grid-template-columns: minmax(0,1fr) 44px; grid-template-rows: 52px 44px; gap: 8px 12px; padding: 10px 16px; }
+ .site-header .site-navigation { grid-row: 2; grid-column: 1 / -1; width: 100%; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 4px; }
+ .site-header .site-navigation a { height: 44px; padding: 4px; font-size: clamp(.8125rem,3.6vw,.875rem); line-height: 1.2; white-space: normal; text-align: center; }
+ .site-header > .icon-button { grid-row: 1; grid-column: 2; }
+ .site-header .site-utilities { grid-row: 1; grid-column: 2; }
+ .site-header .site-utilities .icon-button:not(#about) { display: none; }
+ body[data-page=detector]>main { display: flex; flex-direction: column; width: calc(100% - 32px); margin: 16px; }
+ body[data-page=detector] .detector-space { height: 640px; min-height: 640px; }
+ .experiment-workspace { grid-template-columns: minmax(0,1fr); margin: 0 16px 32px; }
+ .experiment-workspace .panel { border-left: 0; border-top: 1px solid #d6ddd2; }
+ .learning-bridge { margin: 40px 16px; padding: 28px; gap: 24px; }
+ #tile-extraction { margin-left: 16px; margin-right: 16px; }
+}
+@media(max-width:700px) {
+ .network-summary { padding: 20px 16px; gap: 16px; }
+ .network-summary .metric { min-width: 115px; flex: 1 1 40%; }
+ .network-workspace { display: flex; flex-direction: column; margin: 0 16px 24px; min-height: 0; }
+ .world-view { height: 460px; order: 0; flex: none; }
+ .station-detail { order: 1; overflow: visible; padding: 24px 20px; }
+ .station-browser { order: 2; height: 550px; flex: none; }
+ .station-detail dl { display: block; }
+ .world-heading { left: 16px; top: 18px; max-width: calc(100% - 72px); }
+ .world-heading h2 { font-size: 1.125rem; }
+ .map-legend { gap: 8px 14px; bottom: 95px; }
+ .snapshot-tag { bottom: 16px; }
+ .learn-intro { padding: 28px 20px 12px; }
+ .learn-facts { gap: 16px 24px; }
+ #tile-explorer { grid-template-columns: minmax(0,1fr) minmax(0,1fr); min-height: 0; grid-template-rows: auto auto auto; }
+ #extraction-scene,#tile-explorer .tile-physics #optical-canvas { height: 190px; flex: none; }
+ #extraction-caption,#tile-explorer .optical-title { padding: 10px; min-height: 72px; font-size: .75rem; line-height: 1.4; }
+ #tile-explorer .stage-copy { display: block; padding: 16px; }
+ #tile-explorer .stage-copy h2 { font-size: 1.375rem; }
+ #tile-explorer .stage-copy p { font-size: .9375rem; line-height: 1.5; }
+ #tile-explorer #stage-detail { font-size: .8125rem; padding: 10px; }
+ #tile-explorer .tile-scroll-cue { float: right; }
+ .scroll-stage-rail { gap: 8px 12px; padding: 10px; font-size: .75rem; }
+ .learning-bridge { grid-template-columns: minmax(0,1fr); padding: 24px; }
+ .learning-bridge img { max-height: 300px; }
+ .readout { padding: 24px 18px; }
+ body[data-page=detector] .physics-strip { height: 115px; }
+ body[data-page=detector] .view-tools { bottom: 132px; }
+ body[data-page=detector] .track-key { bottom: 195px; }
+ .channel-control { display: flex; flex-wrap: wrap; }
+ .channel-control>label { flex: 1 1 100px; }
+ .channel-control .probe-net { flex: 1 1 80%; }
+ .build-guide { height: max(600px,calc(100svh - var(--header-height))); }
+}
+@media(max-height:700px) and (min-width:701px) {
+ #extraction-scene,#tile-explorer .tile-physics #optical-canvas { height: 190px; }
+ #tile-explorer .stage-copy { padding: 12px 20px; }
+ #tile-explorer #stage-body { font-size: .9375rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+ #tile-extraction { min-height: 0; }
+ #tile-explorer { position: static; }
+ #tile-explorer .process-controls { display: grid; }
+ #tile-explorer .process-controls .stages button { font-size: .875rem; }
+ .scroll-stage-rail { display: none; }
+ :is(#scene,#experiment-scene,#extraction-scene,#probe-board,#network-globe)>canvas { transition: none; }
+}
+
+.station-detail dl>div {font-size:.875rem;}
+
+.build-stage {background:#edf0e9 url('./assets/detector-hero.png') center / contain no-repeat;}
+.build-stage #build-viewer {opacity:0;transition:opacity .35s ease;}
+.build-stage[data-ready=true] #build-viewer {opacity:1;}
+@media(prefers-reduced-motion:reduce){.build-stage #build-viewer{transition:none;}}
+
+body[data-page=detector] #source-description {color:#365a42;}
+/* Keep the CAD poster visible behind the loading status. */
+body[data-page=probe] #board-loading {inset:auto;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border:1px solid #c6d2be;border-radius:8px;background:#f8faf4ed;font-size:.875rem;white-space:nowrap;}

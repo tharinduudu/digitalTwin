@@ -134,6 +134,7 @@ body.phone #gallery .send{font-size:12.5px;line-height:1.3}
 </style><style>
 :root{--bg:#edf0e9;--fg:#263c30;--muted:#637064;--band:rgba(249,250,246,.96);--line:#cbd4c6;--btn:#315e48;--btn-fg:#fff;--check:#8b5c24;--hold:#8b5c24;color-scheme:light;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #stepBox,#home{display:none!important}#bottom .nav{display:flex;gap:6px}#bottom button{font-size:11px;padding:10px}#bottom{flex-wrap:wrap}#bottom{max-width:calc(100% - 24px);background:var(--band);border-color:var(--line)}
+body.phone #bottom{display:flex!important;max-width:calc(100% - 20px)}body.phone #bottom .txt{display:none}body.phone #bottom .ico{display:block;width:18px;height:18px}body.phone #bottom .mid{display:flex;gap:6px}body.phone #bottom .mid button{width:40px;height:44px;padding:6px}#bottom button{min-height:44px;font-size:14px}
 #bottom button{color:var(--fg)}#bottom #next{color:#fff}#next{background:var(--btn);color:white}#back.onward,#next.onward{background:#315e48!important;color:#fff!important;border-color:#315e48!important}button:focus-visible{outline-color:#315e48}
 </style>
 
@@ -1331,7 +1332,7 @@ function fit(ids, dirName='chair', pad=1.25, withCam2=false){
   let xMax = cr && !narrow && !phone ? (cr.x-14)/W*2-1 : 0.92, yMin2 = narrow ? Math.max(yMin, 1-(H-cr.y-cr.h-12)/H*2) : yMin, yMax=0.92, yMid=0;
   if (phone){ // between what sits at the top (Home, Cam 2, a check question) and the sheet at the bottom
     let topPx=PHONE_TOP; if (cr) topPx=H-cr.y+10; if (fitCheck) topPx=Math.max(topPx, PHONE_TOP+128);
-    yMax=1-topPx/H*2; yMin2=1-(pr.top-10)/H*2; yMid=(yMax+yMin2)/2; pX=-2; }
+    yMax=1-topPx/H*2; yMin2=1-(bb.top-10)/H*2; yMid=(yMax+yMin2)/2; pX=-2; }
   let xMid=(xMax-0.92)/2; const tanH=Math.tan(hfov/2), tanV=Math.tan(vfov/2);
   const shiftAt=d=>new THREE.Vector3(1,0,0).applyQuaternion(tc.quaternion).multiplyScalar(-xMid*d*tanH).add(new THREE.Vector3(0,1,0).applyQuaternion(tc.quaternion).multiplyScalar(-yMid*d*tanV));
   const okAt=d=>{ tc.position.copy(sph.center).addScaledVector(dir,d); tc.lookAt(sph.center); tc.position.add(shiftAt(d)); tc.updateMatrixWorld(true);
@@ -2128,7 +2129,7 @@ function renderCam2(){ if (!cam2 || cam2.gallery){ cam2El.hidden=true; cam2bEl.h
   renderer.setScissorTest(false); renderer.setViewport(0,0,W,H); }
 
 /* ============================== loop ============================== */
-const PHONE_MQ=matchMedia('(max-width:760px) and (orientation:portrait)'), midEl=document.querySelector('#bottom .mid'), navEl=document.querySelector('#stepBox .nav'), dockEl=document.getElementById('bottom');
+const PHONE_MQ=matchMedia('(max-width:760px) and (orientation:portrait)'), midEl=document.querySelector('#bottom .mid'), navEl=document.querySelector('#bottom .nav'), dockEl=document.getElementById('bottom');
 function applyLayout(){ const ph=PHONE_MQ.matches; document.body.classList.toggle('phone',ph);
   if (ph && midEl.parentNode!==navEl) navEl.insertBefore(midEl,bNext); else if (!ph && midEl.parentNode!==dockEl) dockEl.appendChild(midEl); }
 function resize(){ applyLayout(); const w=app.clientWidth, h=app.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }

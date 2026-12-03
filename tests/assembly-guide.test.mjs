@@ -27,3 +27,12 @@ test('detector chapter replaces the old enclosure geometry and uses two lower-sl
  assert.match(html,/r5c0:'bs1', r5c1:'bs0'/);
  assert.doesNotMatch(html,/r8c0:'bs2'/);
 });
+
+test('adapted phone layout fits around the visible dock instead of the hidden instruction panel',async()=>{
+ for(const chapter of ['frame','detector']){
+  const html=await readFile(new URL(`assembly-guide/${chapter}.html`,publicRoot),'utf8');
+  assert.match(html,/navEl=document.querySelector\('#bottom \.nav'\)/);
+  assert.match(html,/yMin2=1-\(bb.top-10\)\/H\*2/);
+  assert.doesNotMatch(html,/yMin2=1-\(pr.top-10\)\/H\*2/);
+ }
+});

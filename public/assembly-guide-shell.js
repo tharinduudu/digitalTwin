@@ -17,6 +17,7 @@ for (const button of document.querySelectorAll('[data-chapter]')) button.addEven
   previousSteps = '';
   $('build-count').textContent = 'Loading guide';
   $('build-error').hidden = true;
+  viewer.parentElement.dataset.ready = 'false';
   viewer.src = `./assembly-guide/${chapter}.html`;
   viewer.title = `Interactive ${chapter} assembly guide`;
   for (const tab of document.querySelectorAll('[data-chapter]')) tab.setAttribute('aria-pressed', String(tab.dataset.chapter === chapter));
@@ -30,6 +31,7 @@ window.addEventListener('message', event => {
     return;
   }
   if (data?.channel !== 'glowcost-guide' || !Array.isArray(data.steps) || !Number.isInteger(data.index)) return;
+  viewer.parentElement.dataset.ready = 'true';
   chapter = data.chapter;
   viewer.title = `Interactive ${chapter} assembly guide`;
   for (const tab of document.querySelectorAll('[data-chapter]')) tab.setAttribute('aria-pressed', String(tab.dataset.chapter === chapter));

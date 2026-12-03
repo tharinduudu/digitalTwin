@@ -128,7 +128,7 @@ test('the bench is static, local-library based, and linked from both existing vi
   const html = await readFile(new URL('../public/probe.html', import.meta.url), 'utf8');
   assert.match(html, /No hardware connection/);
   assert.doesNotMatch(html, /<script[^>]+src="https:/);
-  for (const entry of ['index.html', 'assembly.html']) {
+  for (const entry of ['learn.html']) {
     const source = await readFile(new URL(`../public/${entry}`, import.meta.url), 'utf8');
     assert.match(source, /href="\.\/probe\.html"/);
   }

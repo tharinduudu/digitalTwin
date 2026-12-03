@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parents[1]
 style='''<style>
 :root{--bg:#edf0e9;--fg:#263c30;--muted:#637064;--band:rgba(249,250,246,.96);--line:#cbd4c6;--btn:#315e48;--btn-fg:#fff;--check:#8b5c24;--hold:#8b5c24;color-scheme:light;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 #stepBox,#home{display:none!important}#bottom .nav{display:flex;gap:6px}#bottom button{font-size:11px;padding:10px}#bottom{flex-wrap:wrap}#bottom{max-width:calc(100% - 24px);background:var(--band);border-color:var(--line)}
+body.phone #bottom{display:flex!important;max-width:calc(100% - 20px)}body.phone #bottom .txt{display:none}body.phone #bottom .ico{display:block;width:18px;height:18px}body.phone #bottom .mid{display:flex;gap:6px}body.phone #bottom .mid button{width:40px;height:44px;padding:6px}#bottom button{min-height:44px;font-size:14px}
 #bottom button{color:var(--fg)}#bottom #next{color:#fff}#next{background:var(--btn);color:white}#back.onward,#next.onward{background:#315e48!important;color:#fff!important;border-color:#315e48!important}button:focus-visible{outline-color:#315e48}
 </style>'''
 bridge='''
@@ -46,6 +47,12 @@ for chapter in ['frame','detector']:
  s=s.replace('<script>\n(() => {','<script>')
  s=s.replace('})();\n</script>','</script>')
  s=s.replace('<script>','<script>\n(async()=>{\nconst GUIDE_CHAPTER='+repr(chapter)+';\n'+(prefetch if chapter=='detector' else '')+bridge,1)
+ # The adapter moves the navigation into the bottom dock. The original phone
+ # layout must find it there too, rather than in the now-empty step panel.
+ s=s.replace("navEl=document.querySelector('#stepBox .nav')", "navEl=document.querySelector('#bottom .nav')")
+ # The hidden original instruction panel has a zero-height rectangle. Reserve
+ # space for the visible dock instead when fitting the phone camera.
+ s=s.replace('yMin2=1-(pr.top-10)/H*2', 'yMin2=1-(bb.top-10)/H*2')
  # Notify the host on selection and after animation completion.
  s=s.replace('function setStepUI(k){','function setStepUI(k){ queueMicrotask(publishGuide);')
  s=s.replace('busy=false; setButtons();','busy=false; setButtons(); publishGuide();')

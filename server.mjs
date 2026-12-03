@@ -13,7 +13,7 @@ if (detector) detector.poll();
 const snapshot = () => detector ? detector.snapshot(simulation.snapshot()) : simulation.snapshot();
 const clients = new Set();
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary',
-  '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.json': 'application/json' };
 
 // Track packets are illustrations; the optional SSH source supplies only minute totals.
 const server = createServer(async (req, res) => {

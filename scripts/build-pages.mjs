@@ -8,7 +8,7 @@ await mkdir(output, { recursive: true });
 const revision = (process.env.GITHUB_SHA || 'preview').slice(0, 12);
 // Publish only browser assets. SSH code and local configuration stay out.
 await cp(resolve(root, 'public'), resolve(output, revision), { recursive: true });
-for (const entry of ['index.html', 'detector.html', 'investigate.html', 'scintillation.html', 'network.html', 'assembly.html', 'assembly-classic.html', 'probe.html']) {
+for (const entry of ['index.html', 'detector.html', 'investigate.html', 'scintillation.html', 'learn.html', 'network.html', 'assembly.html', 'assembly-classic.html', 'probe.html']) {
   const source = (await readFile(resolve(root, 'public', entry), 'utf8'))
     .replace('<html lang="en">', '<html lang="en" data-feed="simulation">');
   // Relative navigation enters the revision directory too: keep every entry

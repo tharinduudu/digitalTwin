@@ -316,3 +316,12 @@ latch opens outward and closes along the side. The host left panel can be
 minimized and restored; it stays synchronized with the guide's steps. It
 starts minimized on phones. The earlier continuous assembly timeline remains
 available at `assembly-classic.html`.
+
+### Responsive loading previews
+
+`network-preview.webp`, `detector-preview.webp`, `experiment-preview.webp`,
+`tile-preview.webp`, and `board-preview.webp` are small local captures of the
+corresponding browser-rendered scenes. They use the same existing CAD, map and
+reference materials as the interactive views. They contain no live measurements
+and no new detector geometry. CSS retains the preview while assets load and
+crossfades to a complete rendered frame. Total transfer size is about 125 KB.

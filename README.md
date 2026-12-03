@@ -67,22 +67,28 @@ storage, traffic and build limits.
 
 ## Discover and explore
 
-The home page now introduces the detector CAD with a six-step guided muon
-journey. It reuses the detector CAD and existing transport code. The guided
-track is sampled from the sea-level source and selected to cross all three tiles
-at an angle. The guide shows the modeled flight time across the stack. Optical
-and readout flashes are brief visual cues for nanosecond processes. The original full display is at `/detector.html`; add
-`?source=simulation` to use it without the optional local measured feed.
-The assembly, network and electronics views remain separate deeper layers.
-The student workspace at `/investigate.html` rotates the actual tile geometry
-against a fixed sea-level sky, estimates rates in a browser worker, and samples
-7/30/90/180-day Poisson observations. Saved comparisons include numerical and
-counting uncertainties; CSV exports preserve settings and seeds. The model
-retains ideal detection and has no geographic east–west or weather response.
-`/scintillation.html` adds a separate molecular-process explorer, source-groove
-fibre illustration, timeline controls and a shared-transport path/energy exercise.
-Its optical packets, state diagrams and pulse are conceptual, not a calibrated
-optical model.
+The home page opens the public Network snapshot. The shared primary navigation
+is Network, Detector, Experiment, and How it works, with a consistent responsive
+header across the main pages and standalone workbenches.
+
+`/learn.html` combines the muon introduction and the scroll-driven tile lesson.
+Scrolling lifts the top tile from the actual CAD and continues through excitation,
+fluorescence, fibre collection and SiPM conversion. Assembly and Electronics are
+optional deeper workbenches, opened in new tabs from this page. The former
+`/scintillation.html` URL retains the same learning experience for old bookmarks.
+Stage controls remain available when reduced motion is requested.
+
+The complete display remains at `/detector.html`; add `?source=simulation` to use
+it without the optional local measured feed. The student workspace at
+`/investigate.html` rotates the actual geometry against a fixed sea-level sky,
+estimates rates in a browser worker, and samples 7/30/90/180-day Poisson
+observations. Comparisons and CSV exports retain their model settings.
+Reference optical properties illustrate the light process; neither the detector
+nor the visual model reconstructs particle energy or a calibrated photon yield.
+
+Small WebP posters captured from the actual scenes are shown while CAD and map
+assets load, then crossfade to the first complete rendered frame. The shared
+`responsive.css` owns the final navigation, typography and breakpoint rules.
 
 ## What can be opened or changed?
 
