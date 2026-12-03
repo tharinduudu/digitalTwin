@@ -173,3 +173,14 @@ body[data-page=assembly-guide] { overflow: auto; height: auto; min-height: 100sv
 body[data-page=detector] #source-description {color:#365a42;}
 /* Keep the CAD poster visible behind the loading status. */
 body[data-page=probe] #board-loading {inset:auto;left:50%;bottom:16px;transform:translateX(-50%);padding:8px 14px;border:1px solid #c6d2be;border-radius:8px;background:#f8faf4ed;font-size:.875rem;white-space:nowrap;}
+/* Contact details conclude the learning journey. */
+.contact-layout {display:block;max-width:1200px;margin:56px auto 80px;padding:0 24px;}
+.contact-intro {max-width:750px;margin-bottom:40px;}
+.contact-intro h1,.contact-intro h2 {font-size:clamp(2.4rem,4.5vw,4rem);line-height:1.12;letter-spacing:-.045em;margin:12px 0 20px;}
+.contact-intro>p:last-child {font-size:1.125rem;color:#596b5e;}
+.contact-cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
+.contact-card {padding:32px;border:1px solid #d6ddd2;border-radius:16px;background:white;}
+.contact-card h2,.contact-card h3 {font-size:1.65rem;line-height:1.25;letter-spacing:-.025em;margin:14px 0;}
+.contact-card>p:not(.eyebrow) {font-size:1rem;color:#596b5e;max-width:380px;}
+.contact-card a {display:inline-block;color:#2f644c;font-size:1rem;overflow-wrap:anywhere;text-underline-offset:4px;padding:12px 0;}
+@media(max-width:700px){.contact-layout{margin:32px auto 48px;padding:0 20px;}.contact-cards{grid-template-columns:minmax(0,1fr);gap:16px;}.contact-card{padding:24px;}}
