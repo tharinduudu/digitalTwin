@@ -1,0 +1,12 @@
+# Install at the stable site root, alongside index.html (not inside a release).
+# Old open tabs may still link to an earlier release. Redirect only page entries;
+# retain the immutable assets and embedded assembly chapters in every release.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:releases/)?[a-f0-9]{12}/((?:index|network|detector|investigate|learn|scintillation|assembly|assembly-classic|probe)\.html)$ $1 [R=302,L]
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+</IfModule>

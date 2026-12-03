@@ -191,3 +191,18 @@ hosts may ignore this file. Keep it inside the revision directory; the stable
 root entry pages must continue to fetch the current release rather than receive
 an immutable asset policy. When copying with a file manager, include hidden
 files inside the release directory.
+
+### Keep navigation on the latest release
+
+Install `scripts/apache-site.htaccess` as `.htaccess` in the stable site root
+(next to its `index.html`). Merge these rules with any existing root configuration;
+do not replace unrelated rules. This is separate from `public/.htaccess`, which
+belongs inside each versioned release and caches assets.
+
+The root rules revalidate HTML and redirect entry-page requests from older
+`releases/<revision>/` URLs to the stable page. This lets a tab left open during a
+deployment reach the new release on its next navigation. CAD, scripts, images and
+embedded assembly chapters remain available at their original versioned URLs.
+New builds also include `site-navigation.js`, which routes page links through the
+stable entry points on both GitHub Pages and cosmic. A scene already running in
+an open tab is preserved until the visitor navigates or refreshes.

@@ -14,9 +14,10 @@ await compressCad();
 await cp(resolve(root, 'public'), resolve(output, revision), { recursive: true });
 for (const entry of ['index.html', 'detector.html', 'investigate.html', 'scintillation.html', 'learn.html', 'network.html', 'assembly.html', 'assembly-classic.html', 'probe.html']) {
   const source = (await readFile(resolve(root, 'public', entry), 'utf8'))
-    .replace('<html lang="en">', '<html lang="en" data-feed="simulation">');
-  // Relative navigation enters the revision directory too: keep every entry
-  // in browser-only simulation mode, not the local detector API mode.
+    .replace('<html lang="en">', '<html lang="en" data-feed="simulation">')
+    .replace('</head>', '  <script type="module" src="./site-navigation.js"></script>\n</head>');
+  // Version assets independently from page navigation. Module scripts defer until
+  // the page is parsed, so every navigation link is updated before interaction.
   await writeFile(resolve(output, revision, entry), source);
   await writeFile(resolve(output, entry),
     source.replace('<head>', `<head>\n  <base href="./${revision}/">`));
